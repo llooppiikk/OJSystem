@@ -8,6 +8,8 @@ import com.oj_system.pojo.vo.SubmissionInfoVO;
 import com.oj_system.pojo.vo.SubmissionPageVO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
 * @author 狗蛋儿
 * @description 针对表【submission】的数据库操作Mapper
