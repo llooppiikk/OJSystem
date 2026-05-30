@@ -1,0 +1,34 @@
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: oj-producer-group
+  consumer:
+    group: oj-consumer-group
+    task-suffix: -task
+    result-suffix: -result
+  # mysql
+datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: table
+    username: root
+    password: root
+  # redis
+data:
+  redis:
+    host: localhost
+    port: 6379
+    password: 123456
+  # mail
+mail:
+  host: smtp.qq.com
+  port: 587
+  username: 1445580950@qq.com
+  password: fyczodltrzqnjbbh
+  properties:
+    mail:
+      smtp:
+        auth: true
+        starttls:
+          enable: true

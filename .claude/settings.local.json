@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create *)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(mvn compile *)",
+      "Bash(../mvnw compile *)",
+      "Bash(node -e ' *)",
+      "Bash(python -c \"import platform, os; print\\('OS:', platform.platform\\(\\)\\); print\\('Processor:', platform.processor\\(\\)\\); print\\('Machine:', platform.machine\\(\\)\\)\")",
+      "Bash(wmic cpu *)",
+      "Bash(python -c \"import ctypes; k=ctypes.c_ulonglong\\(0\\); d='kernel32'; ctypes.windll.LoadLibrary\\(d\\); ctypes.windll.kernel32.GetPhysicallyInstalledSystemMemory\\(ctypes.byref\\(k\\)\\); print\\(f'RAM: {k.value//\\(1024*1024\\)} GB'\\)\")",
+      "Bash(wmic memorychip *)",
+      "Bash(docker --version)",
+      "Bash(java --version)",
+      "Bash(mysql --version)",
+      "Bash(python -c \"import subprocess; import json; result = subprocess.run\\(['docker', 'ps', '--format', '{{json .}}'], capture_output=True, text=True\\); [print\\(json.loads\\(line\\).get\\('Names',''\\) + ' - ' + json.loads\\(line\\).get\\('Image',''\\)\\) for line in result.stdout.strip\\(\\).split\\('\\\\n'\\) if line]\")",
+      "Bash(python *)",
+      "Bash(netstat -ano)",
+      "Bash(curl *)",
+      "Bash(./mvnw compile *)",
+      "Read(//c/Program Files/Java/**)",
+      "Read(//c/Program Files \\(x86\\)/**)",
+      "Bash(where java *)",
+      "Bash(export JAVA_HOME=\"C:/Program Files/Java/jdk-21\")",
+      "Bash(./mvnw -pl oj_api -am dependency:build-classpath -q -DincludeScope=compile -Dmdep.outputFile=/tmp/cp.txt)",
+      "Bash(mysql -uroot -proot table -e \"SELECT id, title, status FROM contest;\")",
+      "Bash(mysql -uroot -proot table -e \"SELECT id, username, email FROM user;\")",
+      "Bash(mysql -uroot -proot table -e \"SELECT id, name FROM tag;\")",
+      "Bash(mysql -uroot -proot table -e \"SELECT * FROM contest_problem;\")",
+      "Bash(where mysql *)",
+      "Read(//c/Program Files/MySQL/**)",
+      "Read(//c/xampp/mysql/**)",
+      "Bash(find /c -name \"mysql.exe\" -type f)",
+      "Bash(C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe *)",
+      "Bash(npx vite *)",
+      "Bash(npm list *)",
+      "Bash(docker version *)"
+    ]
+  }
+}

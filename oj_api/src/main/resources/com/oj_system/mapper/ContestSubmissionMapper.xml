@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oj_system.mapper.ContestSubmissionMapper">
+
+    <insert id="insert" parameterType="com.oj_system.pojo.entity.ContestSubmission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO contest_submission 
+        (contest_id, user_id, pid, display_id, submission_id, status, is_accepted, attempts, first_ac_time, penalty, submit_time)
+        VALUES 
+        (#{contestId}, #{userId}, #{pid}, #{displayId}, #{submissionId}, #{status}, #{isAccepted}, #{attempts}, #{firstAcTime}, #{penalty}, #{submitTime})
+    </insert>
+
+    <update id="update" parameterType="com.oj_system.pojo.entity.ContestSubmission">
+        UPDATE contest_submission
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="isAccepted != null">is_accepted = #{isAccepted},</if>
+            <if test="attempts != null">attempts = #{attempts},</if>
+            <if test="firstAcTime != null">first_ac_time = #{firstAcTime},</if>
+            <if test="penalty != null">penalty = #{penalty},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,537 @@
+================================================================================
+                    OJ System 测试代码全集
+  可直接复制到前端代码输入框。覆盖 Java / C / C++ / Python 四种语言。
+  错误类型全覆盖: AC(正确) WA(答案错误) TLE(超时) RE(运行错误) CE(编译错误) MLE(内存超限)
+================================================================================
+
+
+================================================================================
+P0001  两数之和  [难度: 入门]
+输入两个整数 a, b，输出它们的和 a+b。
+样例输入: 1 1  →  样例输出: 2
+================================================================================
+
+--- Java AC (正确) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println(a + b);
+    }
+}
+
+--- Java WA (答案错误 - 用了乘法) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println(a * b);
+    }
+}
+
+--- Java CE (编译错误 - println 缺少分号) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println(a + b)
+    }
+}
+
+--- C AC (正确) ---
+#include <stdio.h>
+int main() {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d\n", a + b);
+    return 0;
+}
+
+--- C++ AC (正确) ---
+#include <iostream>
+using namespace std;
+int main() {
+    int a, b;
+    cin >> a >> b;
+    cout << a + b << endl;
+    return 0;
+}
+
+--- Python AC (正确) ---
+a, b = map(int, input().split())
+print(a + b)
+
+
+================================================================================
+P0002  求最大值  [难度: 入门]
+输入两个整数 a, b，输出其中较大的值。
+样例输入: 3 5  →  样例输出: 5
+================================================================================
+
+--- Java AC (正确) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println(Math.max(a, b));
+    }
+}
+
+--- Java TLE (超时 - 无限循环) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        while (true) {}
+    }
+}
+
+--- Java MLE (内存超限 - 分配超大数组约400MB) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        int[][] arr = new int[10000][10000];
+        System.out.println(arr[a][b]);
+    }
+}
+
+--- C AC (正确) ---
+#include <stdio.h>
+int main() {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d\n", a > b ? a : b);
+    return 0;
+}
+
+--- C++ AC (正确) ---
+#include <iostream>
+#include <algorithm>
+using namespace std;
+int main() {
+    int a, b;
+    cin >> a >> b;
+    cout << max(a, b) << endl;
+    return 0;
+}
+
+--- Python AC (正确) ---
+a, b = map(int, input().split())
+print(max(a, b))
+
+
+================================================================================
+P0003  阶乘计算  [难度: 简单]
+输入一个非负整数 n，输出 n! = 1×2×...×n 的值。保证 n ≤ 10。
+样例输入: 5  →  样例输出: 120
+================================================================================
+
+--- Java AC (正确) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        long result = 1;
+        for (int i = 2; i <= n; i++) {
+            result *= i;
+        }
+        System.out.println(result);
+    }
+}
+
+--- Java RE (运行错误 - 数组下标越界) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+        System.out.println(arr[n]);
+    }
+}
+
+--- C AC (正确) ---
+#include <stdio.h>
+int main() {
+    int n;
+    scanf("%d", &n);
+    long long result = 1;
+    for (int i = 2; i <= n; i++) {
+        result *= i;
+    }
+    printf("%lld\n", result);
+    return 0;
+}
+
+--- Python AC (正确) ---
+n = int(input())
+result = 1
+for i in range(2, n + 1):
+    result *= i
+print(result)
+
+
+================================================================================
+P0004  字符串反转  [难度: 简单]
+输入一个字符串 s，输出反转后的字符串。
+样例输入: hello  →  样例输出: olleh
+================================================================================
+
+--- Java AC (正确) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String s = sc.next();
+        System.out.println(new StringBuilder(s).reverse().toString());
+    }
+}
+
+--- Java CE (编译错误 - 缺少分号) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String s = sc.next();
+        System.out.println(s)
+    }
+}
+
+--- C AC (正确) ---
+#include <stdio.h>
+#include <string.h>
+int main() {
+    char s[1001];
+    scanf("%s", s);
+    int len = strlen(s);
+    for (int i = len - 1; i >= 0; i--) {
+        printf("%c", s[i]);
+    }
+    printf("\n");
+    return 0;
+}
+
+--- C CE (编译错误 - scanf 后缺少分号) ---
+#include <stdio.h>
+#include <string.h>
+int main() {
+    char s[1001];
+    scanf("%s", s)
+    int len = strlen(s);
+    for (int i = len - 1; i >= 0; i--) {
+        printf("%c", s[i]);
+    }
+    printf("\n");
+    return 0;
+}
+
+--- Python AC (正确) ---
+s = input().strip()
+print(s[::-1])
+
+
+================================================================================
+P0005  素数判断  [难度: 简单]  【新增】
+输入一个正整数 N，判断是否为素数。是输出 YES，否输出 NO。
+样例输入: 2 → YES | 4 → NO
+================================================================================
+
+--- Java AC (正确) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        if (n <= 1) {
+            System.out.println("NO");
+            return;
+        }
+        for (int i = 2; i * i <= n; i++) {
+            if (n % i == 0) {
+                System.out.println("NO");
+                return;
+            }
+        }
+        System.out.println("YES");
+    }
+}
+
+--- Java WA (答案错误 - 未处理 n=1 的边界) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        for (int i = 2; i * i <= n; i++) {
+            if (n % i == 0) {
+                System.out.println("NO");
+                return;
+            }
+        }
+        System.out.println("YES");
+    }
+}
+
+--- C AC (正确) ---
+#include <stdio.h>
+int main() {
+    int n;
+    scanf("%d", &n);
+    if (n <= 1) {
+        printf("NO\n");
+        return 0;
+    }
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) {
+            printf("NO\n");
+            return 0;
+        }
+    }
+    printf("YES\n");
+    return 0;
+}
+
+--- C++ AC (正确) ---
+#include <iostream>
+using namespace std;
+int main() {
+    int n;
+    cin >> n;
+    if (n <= 1) {
+        cout << "NO" << endl;
+        return 0;
+    }
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) {
+            cout << "NO" << endl;
+            return 0;
+        }
+    }
+    cout << "YES" << endl;
+    return 0;
+}
+
+--- Python AC (正确) ---
+n = int(input())
+if n <= 1:
+    print("NO")
+else:
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            print("NO")
+            break
+    else:
+        print("YES")
+
+--- Python TLE (超时 - 遍历到 n 而非 sqrt(n)) ---
+n = int(input())
+if n <= 1:
+    print("NO")
+else:
+    for i in range(2, n):
+        if n % i == 0:
+            print("NO")
+            break
+    else:
+        print("YES")
+
+
+================================================================================
+P0006  斐波那契数列  [难度: 简单]  【新增】
+计算斐波那契数列第 N 项。F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)。
+样例输入: 10  →  样例输出: 55
+================================================================================
+
+--- Java AC (正确) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        if (n == 0) { System.out.println(0); return; }
+        if (n == 1) { System.out.println(1); return; }
+        long prev2 = 0, prev1 = 1;
+        for (int i = 2; i <= n; i++) {
+            long curr = prev2 + prev1;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        System.out.println(prev1);
+    }
+}
+
+--- Java WA (答案错误 - F(0)返回1应为0) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        if (n == 0) { System.out.println(1); return; }
+        if (n == 1) { System.out.println(1); return; }
+        long prev2 = 0, prev1 = 1;
+        for (int i = 2; i <= n; i++) {
+            long curr = prev2 + prev1;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        System.out.println(prev1);
+    }
+}
+
+--- C AC (正确) ---
+#include <stdio.h>
+int main() {
+    int n;
+    scanf("%d", &n);
+    if (n == 0) { printf("0\n"); return 0; }
+    if (n == 1) { printf("1\n"); return 0; }
+    long long prev2 = 0, prev1 = 1;
+    for (int i = 2; i <= n; i++) {
+        long long curr = prev2 + prev1;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    printf("%lld\n", prev1);
+    return 0;
+}
+
+--- Python AC (正确) ---
+n = int(input())
+if n == 0:
+    print(0)
+elif n == 1:
+    print(1)
+else:
+    prev2, prev1 = 0, 1
+    for i in range(2, n + 1):
+        prev2, prev1 = prev1, prev2 + prev1
+    print(prev1)
+
+--- Python RE (运行错误 - 除零异常) ---
+n = int(input())
+x = 0
+result = 1 // x
+print(result)
+
+
+================================================================================
+P0007  回文判断  [难度: 入门]  【新增】
+判断字符串是否为回文（正反读相同，忽略大小写）。是输出 YES，否输出 NO。
+样例输入: aba → YES | abc → NO
+================================================================================
+
+--- Java AC (正确) ---
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String s = sc.next().toLowerCase();
+        int l = 0, r = s.length() - 1;
+        while (l < r) {
+            if (s.charAt(l) != s.charAt(r)) {
+                System.out.println("NO");
+                return;
+            }
+            l++;
+            r--;
+        }
+        System.out.println("YES");
+    }
+}
+
+--- C AC (正确) ---
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+int main() {
+    char s[1001];
+    scanf("%s", s);
+    int len = strlen(s);
+    for (int i = 0; i < len; i++) s[i] = tolower(s[i]);
+    int l = 0, r = len - 1;
+    while (l < r) {
+        if (s[l] != s[r]) {
+            printf("NO\n");
+            return 0;
+        }
+        l++; r--;
+    }
+    printf("YES\n");
+    return 0;
+}
+
+--- C++ AC (正确) ---
+#include <iostream>
+#include <algorithm>
+#include <cctype>
+using namespace std;
+int main() {
+    string s;
+    cin >> s;
+    transform(s.begin(), s.end(), s.begin(), ::tolower);
+    int l = 0, r = s.length() - 1;
+    while (l < r) {
+        if (s[l] != s[r]) {
+            cout << "NO" << endl;
+            return 0;
+        }
+        l++; r--;
+    }
+    cout << "YES" << endl;
+    return 0;
+}
+
+--- C++ CE (编译错误 - cout 语句缺少分号) ---
+#include <iostream>
+using namespace std;
+int main() {
+    string s;
+    cin >> s;
+    cout << "YES" << endl
+    return 0;
+}
+
+--- Python AC (正确) ---
+s = input().strip().lower()
+if s == s[::-1]:
+    print("YES")
+else:
+    print("NO")
+
+--- Python RE (运行错误 - 字符串下标越界) ---
+s = input().strip()
+print(s[len(s)])
+
+
+================================================================================
+                        错误类型覆盖汇总
+================================================================================
+
+P0001 两数之和:    Java(AC, WA, CE)  C(AC)  C++(AC)  Python(AC)
+P0002 求最大值:    Java(AC, TLE, MLE)  C(AC)  C++(AC)  Python(AC)
+P0003 阶乘计算:    Java(AC, RE)  C(AC)  Python(AC)
+P0004 字符串反转:  Java(AC, CE)  C(AC, CE)  Python(AC)
+P0005 素数判断:    Java(AC, WA)  C(AC)  C++(AC)  Python(AC, TLE)
+P0006 斐波那契:    Java(AC, WA)  C(AC)  Python(AC, RE)
+P0007 回文判断:    Java(AC)  C(AC)  C++(AC, CE)  Python(AC, RE)
+
+AC  = 正确通过:  7题 × 多种语言 = 23个
+WA  = 答案错误:  P0001(Java) P0005(Java) P0006(Java) = 3个
+TLE = 超时:      P0002(Java) P0005(Python) = 2个
+RE  = 运行错误:  P0003(Java) P0006(Python) P0007(Python) = 3个
+CE  = 编译错误:  P0001(Java) P0004(Java, C) P0007(C++) = 4个
+MLE = 内存超限:  P0002(Java) = 1个

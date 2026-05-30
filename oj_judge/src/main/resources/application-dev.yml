@@ -1,0 +1,14 @@
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: oj-producer-group
+  consumer:
+    group: oj-consumer-group
+  # mysql
+datasource:
+  driver-class-name: com.mysql.cj.jdbc.Driver
+  host: localhost
+  port: 3306
+  database: table
+  username: root
+  password: root

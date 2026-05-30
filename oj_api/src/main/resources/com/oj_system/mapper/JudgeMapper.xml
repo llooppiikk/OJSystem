@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oj_system.mapper.JudgeMapper">
+    <select id="getSubmissionsByPage" resultType="com.oj_system.pojo.vo.SubmissionPageVO">
+        select
+        s.id, s.pid, s.user_id, s.submit_time, s.language, s.status, s.time_used, s.memory_used, u.username, p.title
+        from submission s
+        left join user u on s.user_id = u.id
+        left join problem p on s.pid = p.id AND p.status != '2'
+        <where>
+            <if test="userId != null">
+                and s.user_id = #{userId}
+            </if>
+            <if test="pid != null and pid != 0">
+                and s.pid = #{pid}
+            </if>
+            <if test="username != null and username != ''">
+                and u.username = #{username}
+            </if>
+            <if test="status != null and status != ''">
+                and s.status = #{status}
+            </if>
+            <if test="language != null and language != ''">
+                and s.language = #{language}
+            </if>
+        </where>
+        ORDER BY s.submit_time DESC
+    </select>
+
+    <insert id="insertSubmission" parameterType="com.oj_system.pojo.entity.Submission" keyProperty="id" useGeneratedKeys="true">
+        insert into submission (id, user_id, pid, contest_id, language, code, status, time_used, memory_used)
+        values (#{id}, #{userId}, #{pid}, #{contestId}, #{language}, #{code}, #{status}, #{timeUsed}, #{memoryUsed})
+    </insert>
+
+    <update id="updateSubmission" parameterType="com.oj_system.pojo.entity.Submission">
+        update submission
+        <set>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            <if test="timeUsed != null and timeUsed != 0">
+                time_used = #{timeUsed},
+            </if>
+            <if test="memoryUsed != null and memoryUsed != 0">
+                memory_used = #{memoryUsed},
+            </if>
+            <if test="errorMessage != null and errorMessage != ''">
+                error_message = #{errorMessage},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="findStuckPendingSubmissions" resultType="long">
+        SELECT id FROM submission
+        WHERE status IN ('PENDING', 'JUDGING')
+          AND submit_time &lt; NOW() - INTERVAL #{minutes} MINUTE
+    </select>
+
+    <select id="getSubmissionInfoById" resultType="com.oj_system.pojo.vo.SubmissionInfoVO" parameterType="long">
+        select
+            s.id, s.user_id, s.pid, s.contest_id, s.submit_time, s.language, s.code, s.status, s.time_used, s.memory_used, s.error_message, u.username, p.title
+        from submission s
+                 left join user u on s.user_id = u.id
+                 left join problem p on s.pid = p.id AND p.status != '2'
+        where s.id = #{id}
+    </select>
+</mapper>

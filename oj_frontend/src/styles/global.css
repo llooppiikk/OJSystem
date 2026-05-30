@@ -1,0 +1,141 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f0f2f5;
+  color: #303133;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ====== 全局滚动条 ====== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #909399;
+}
+
+/* ====== 页面容器 ====== */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  flex: 1;
+  width: 100%;
+}
+
+.page-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: box-shadow 0.3s;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2f3d;
+}
+
+/* ====== 管理端布局 ====== */
+.admin-layout {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 56px);
+}
+
+.admin-sidebar {
+  width: 220px;
+  background: #fff;
+  border-right: 1px solid #e8eaed;
+  flex-shrink: 0;
+}
+
+.admin-sidebar .el-menu {
+  border-right: none;
+}
+
+.admin-content {
+  flex: 1;
+  padding: 24px;
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+/* ====== 表格优化 ====== */
+.el-table th.el-table__cell {
+  background: #fafafa;
+  color: #606266;
+  font-weight: 600;
+}
+
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background: #fafbfc;
+}
+
+/* ====== 按钮间距 ====== */
+.el-button + .el-button {
+  margin-left: 8px;
+}
+
+/* ====== 比赛倒计时 ====== */
+.contest-countdown {
+  font-size: 24px;
+  font-weight: bold;
+  color: #e6a23c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ====== 排行榜标记 ====== */
+.ranking-ac {
+  color: #67c23a;
+  font-weight: bold;
+}
+
+.ranking-wa {
+  color: #f56c6c;
+}
+
+.ranking-pending {
+  color: #909399;
+}
+
+/* ====== 判题结果 ====== */
+.result-tag {
+  font-weight: bold;
+}

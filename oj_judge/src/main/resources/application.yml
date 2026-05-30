@@ -1,0 +1,57 @@
+server:
+  port: 8081
+spring:
+  profiles:
+    active: dev
+  thymeleaf:
+    cache: false         # 开发环境建议关闭缓存
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+  mvc:
+    static-path-pattern: /static/**
+
+  rocketmq:
+    name-server: ${rocketmq.name-server:localhost:9876}
+    producer:
+      group: ${rocketmq.producer.group:oj-producer-group}
+    consumer:
+      group: ${rocketmq.consumer.group:oj-consumer-group}
+  # mysql
+  datasource:
+    driver-class-name: ${datasource.driver-class-name} #com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${datasource.host}:${datasource.port}/${datasource.database}
+    username: ${datasource.username}
+    password: ${datasource.password}
+docker:
+  host: tcp://localhost:2375
+  api-version: 1.41
+
+z-judger:
+  docker:
+    pool:
+      max-pool-size: 10
+      keep-start-time: 30
+      host-working-dir: "./judger-work"
+      container-working-dir: "/app"
+      image-name: judge
+      memory-limit-mb: 1024
+
+# springdoc-openapi项目配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.oj_judge.controller
+# knife4j的增强配置，不需要增强可以不配
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
