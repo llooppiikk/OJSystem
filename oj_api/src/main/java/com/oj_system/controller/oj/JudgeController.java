@@ -13,12 +13,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import static com.oj_system.common.constant.PermissionConstants.SUBMISSION_CREATE;
 
 /**
- * @author zazhi
- * @date 2024/11/12
+ * @author
+ * @date 2025/11/12
  * @description: 判题模块接口
  */
 @RestController
@@ -30,6 +32,7 @@ public class JudgeController {
     @Autowired
     JudgeService judgeService;
 
+    @PreAuthorize("hasAuthority('" + SUBMISSION_CREATE + "')")
     @PostMapping("/submit")
     @Operation(summary = "提交代码")
     public Result<Long> submitCode(@RequestBody @Validated JudgeDTO JudgeDTO) {

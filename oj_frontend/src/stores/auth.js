@@ -10,7 +10,7 @@ export const useAuthStore = defineStore('auth', () => {
   const roles = ref([])
 
   const isLoggedIn = computed(() => !!token.value)
-  const isAdmin = computed(() => roles.value.some(r => r === 'super-admin' || r === 'admin'))
+  const isAdmin = computed(() => roles.value.some(r => r === 'super-admin'))
   const username = computed(() => userInfo.value?.username || '')
 
   function hasPermission(perm) {

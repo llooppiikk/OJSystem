@@ -5,6 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.stereotype.Component;
 
+/**
+ * 消息队列工具类:发送消息
+ */
 @Component
 @RequiredArgsConstructor
 public class MessageQueueUtil {

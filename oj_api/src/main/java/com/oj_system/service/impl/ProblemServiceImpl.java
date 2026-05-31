@@ -3,6 +3,8 @@ package com.oj_system.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.oj_system.common.Util.ThreadLocalUtil;
+import com.oj_system.common.constant.PermissionConstants;
+import com.oj_system.exception.model.BizException;
 import com.oj_system.mapper.ProblemMapper;
 import com.oj_system.mapper.ProblemTagMapper;
 import com.oj_system.mapper.UserMapper;
@@ -15,6 +17,8 @@ import com.oj_system.pojo.vo.ProblemVO;
 import com.oj_system.service.ProblemService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,9 +26,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * @author zazhi
- * @date 2024/11/6
- * @description: 题目相关业务
+ * 题目服务实现类
  */
 @Service
 @Slf4j
@@ -47,10 +49,10 @@ public class ProblemServiceImpl implements ProblemService {
     public void addProblem(Problem problem) {
         // 参数校验
         if (problem.getProblemId() == null || problem.getProblemId().trim().isEmpty()) {
-            throw new com.oj_system.exception.model.BizException("题目ID不能为空");
+            throw new BizException("题目ID不能为空");
         }
         if (problem.getTitle() == null || problem.getTitle().trim().isEmpty()) {
-            throw new com.oj_system.exception.model.BizException("题目标题不能为空");
+            throw new BizException("题目标题不能为空");
         }
         
         try {
@@ -59,12 +61,12 @@ public class ProblemServiceImpl implements ProblemService {
             problem.setUpdateUser(id);
             problemMapper.insert(problem);
             log.info("题目添加成功: problemId={}, title={}", problem.getProblemId(), problem.getTitle());
-        } catch (org.springframework.dao.DuplicateKeyException e) {
+        } catch (DuplicateKeyException e) {
             log.warn("题目ID重复: {}", problem.getProblemId());
-            throw new com.oj_system.exception.model.BizException("题目ID已存在");
+            throw new BizException("题目ID已存在");
         } catch (Exception e) {
             log.error("添加题目失败", e);
-            throw new com.oj_system.exception.model.BizException("添加题目失败，请检查输入");
+            throw new BizException("添加题目失败，请检查输入");
         }
     }
 
@@ -89,7 +91,7 @@ public class ProblemServiceImpl implements ProblemService {
         // 验证题目是否存在
         Problem existingProblem = problemMapper.getById(problem.getId());
         if (existingProblem == null) {
-            throw new com.oj_system.exception.model.BizException("题目不存在");
+            throw new BizException("题目不存在");
         }
         
         problem.setUpdateUser(ThreadLocalUtil.getCurrentId()); // 更新人为当前用户
@@ -108,7 +110,7 @@ public class ProblemServiceImpl implements ProblemService {
         // 验证题目是否存在
         Problem existingProblem = problemMapper.getById(pid);
         if (existingProblem == null) {
-            throw new com.oj_system.exception.model.BizException("题目不存在");
+            throw new BizException("题目不存在");
         }
         
         problemMapper.deleteProblemById(pid);
@@ -138,17 +140,17 @@ public class ProblemServiceImpl implements ProblemService {
         // 验证题目和标签是否存在
         Problem problem = problemMapper.getById(pid);
         if (problem == null) {
-            throw new com.oj_system.exception.model.BizException("题目不存在");
+            throw new BizException("题目不存在");
         }
         
         try {
             problemTagMapper.addTagToProblem(tagId, pid);
             log.info("添加标签成功: pid={}, tagId={}", pid, tagId);
-        } catch (org.springframework.dao.DuplicateKeyException e) {
-            throw new com.oj_system.exception.model.BizException("该标签已存在");
+        } catch (DuplicateKeyException e) {
+            throw new BizException("该标签已存在");
         } catch (Exception e) {
             log.error("添加标签失败", e);
-            throw new com.oj_system.exception.model.BizException("添加标签失败");
+            throw new BizException("添加标签失败");
         }
     }
 
@@ -161,7 +163,7 @@ public class ProblemServiceImpl implements ProblemService {
         // 验证题目是否存在
         Problem problem = problemMapper.getById(pid);
         if (problem == null) {
-            throw new com.oj_system.exception.model.BizException("题目不存在");
+            throw new BizException("题目不存在");
         }
         
         problemTagMapper.deleteTagFromProblem(pid, tagId);
@@ -175,19 +177,19 @@ public class ProblemServiceImpl implements ProblemService {
     public void addTestCase(TestCase testCase) {
         // 参数校验
         if (testCase.getPid() == null) {
-            throw new com.oj_system.exception.model.BizException("题目ID不能为空");
+            throw new BizException("题目ID不能为空");
         }
         if (testCase.getInput() == null || testCase.getInput().trim().isEmpty()) {
-            throw new com.oj_system.exception.model.BizException("输入数据不能为空");
+            throw new BizException("输入数据不能为空");
         }
         if (testCase.getOutput() == null || testCase.getOutput().trim().isEmpty()) {
-            throw new com.oj_system.exception.model.BizException("输出数据不能为空");
+            throw new BizException("输出数据不能为空");
         }
         
         // 验证题目是否存在
         Problem problem = problemMapper.getById(testCase.getPid());
         if (problem == null) {
-            throw new com.oj_system.exception.model.BizException("题目不存在");
+            throw new BizException("题目不存在");
         }
         
         try {
@@ -195,7 +197,7 @@ public class ProblemServiceImpl implements ProblemService {
             log.info("添加测试用例成功: pid={}", testCase.getPid());
         } catch (Exception e) {
             log.error("添加测试用例失败", e);
-            throw new com.oj_system.exception.model.BizException("添加测试用例失败");
+            throw new BizException("添加测试用例失败");
         }
     }
 
@@ -207,7 +209,7 @@ public class ProblemServiceImpl implements ProblemService {
         // 验证测试用例是否存在
         TestCase testCase = problemTagMapper.getTestCaseById(id);
         if (testCase == null) {
-            throw new com.oj_system.exception.model.BizException("测试用例不存在");
+            throw new BizException("测试用例不存在");
         }
         
         problemTagMapper.deleteTestCase(id);
@@ -222,16 +224,12 @@ public class ProblemServiceImpl implements ProblemService {
     public List<TestCase> getTestCases(Integer pid) {
         List<TestCase> allTestCases = problemTagMapper.getTestCases(pid);
         
-        // 根据用户角色过滤测试用例
         try {
-            Long userId = ThreadLocalUtil.getCurrentId();
-            List<com.oj_system.pojo.entity.Role> roles = userMapper.getUserRolesById(userId);
-            
-            // 判断是否是学生（没有 admin 或 teacher 角色的视为学生）
-            boolean isStudent = roles.stream()
-                    .noneMatch(role -> "admin".equals(role.getName()) || "teacher".equals(role.getName()));
-            
-            if (isStudent) {
+            boolean canManageTestCase = SecurityContextHolder
+                    .getContext().getAuthentication().getAuthorities().stream()
+                    .anyMatch(a -> PermissionConstants.PROBLEM_ADD_TEST_CASE.equals(a.getAuthority()));
+
+            if (!canManageTestCase) {
                 // 学生只能看到示例测试用例 (isSample = 1)
                 return allTestCases.stream()
                         .filter(testCase -> testCase.getIsSample() != null && testCase.getIsSample() == 1)
@@ -239,7 +237,7 @@ public class ProblemServiceImpl implements ProblemService {
             }
         } catch (Exception e) {
             log.error("获取用户角色失败", e);
-            throw new com.oj_system.exception.model.BizException("系统异常，请稍后重试");
+            throw new BizException("系统异常，请稍后重试");
         }
         
         // 老师/管理员可以看到所有测试用例

@@ -3,6 +3,8 @@ package com.oj_system.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.oj_system.common.Util.ThreadLocalUtil;
+import com.oj_system.common.constant.PermissionConstants;
+import com.oj_system.exception.model.BizException;
 import com.oj_system.mapper.ContestMapper;
 import com.oj_system.mapper.ProblemMapper;
 import com.oj_system.mapper.UserMapper;
@@ -21,10 +23,13 @@ import com.oj_system.service.ContestService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -53,13 +58,13 @@ public class ContestServiceImpl implements ContestService {
     public void createContest(ContestDTO contestDTO) {
         // 参数校验
         if (contestDTO.getTitle() == null || contestDTO.getTitle().trim().isEmpty()) {
-            throw new com.oj_system.exception.model.BizException("比赛标题不能为空");
+            throw new BizException("比赛标题不能为空");
         }
         if (contestDTO.getStartTime() == null) {
-            throw new com.oj_system.exception.model.BizException("开始时间不能为空");
+            throw new BizException("开始时间不能为空");
         }
         if (contestDTO.getDuration() == null || contestDTO.getDuration() <= 0) {
-            throw new com.oj_system.exception.model.BizException("比赛时长必须大于0");
+            throw new BizException("比赛时长必须大于0");
         }
         
         try {
@@ -72,7 +77,7 @@ public class ContestServiceImpl implements ContestService {
             log.info("比赛创建成功: title={}", contestDTO.getTitle());
         } catch (Exception e) {
             log.error("创建比赛失败", e);
-            throw new com.oj_system.exception.model.BizException("创建比赛失败");
+            throw new BizException("创建比赛失败");
         }
     }
 
@@ -97,7 +102,7 @@ public class ContestServiceImpl implements ContestService {
         // 验证比赛是否存在
         Contest existingContest = contestMapper.getContestById(contestDTO.getId());
         if (existingContest == null) {
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
         
         try {
@@ -107,7 +112,7 @@ public class ContestServiceImpl implements ContestService {
             log.info("比赛更新成功: id={}", contestDTO.getId());
         } catch (Exception e) {
             log.error("更新比赛失败", e);
-            throw new com.oj_system.exception.model.BizException("更新比赛失败");
+            throw new BizException("更新比赛失败");
         }
     }
 
@@ -119,7 +124,7 @@ public class ContestServiceImpl implements ContestService {
         // 验证比赛是否存在
         Contest existingContest = contestMapper.getContestById(id);
         if (existingContest == null) {
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
         
         contestMapper.deleteContest(id);
@@ -134,7 +139,7 @@ public class ContestServiceImpl implements ContestService {
     public ContestVO getContestDetail(Long ContestId) {
         Contest contest = contestMapper.getContestById(ContestId);
         if (contest == null) {
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
         ContestVO contestVO = new ContestVO();
         BeanUtils.copyProperties(contest, contestVO);
@@ -180,7 +185,7 @@ public class ContestServiceImpl implements ContestService {
         // 验证比赛是否存在
         Contest existingContest = contestMapper.getContestById(id);
         if (existingContest == null) {
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
         
         contestMapper.updateContestStatus(id, status);
@@ -194,11 +199,11 @@ public class ContestServiceImpl implements ContestService {
     public void registerContest(Long contestId) {
         Contest contest = contestMapper.getContestById(contestId);
         if(contest == null){
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
         Long userId = ThreadLocalUtil.getCurrentId();
         if (contestMapper.isUserRegistered(contestId, userId)) {
-            throw new com.oj_system.exception.model.BizException("已报名，请勿重复报名");
+            throw new BizException("已报名，请勿重复报名");
         }
         contestMapper.registerContest(contestId, userId);
     }
@@ -212,15 +217,15 @@ public class ContestServiceImpl implements ContestService {
     public void addProblemToContest(Long contestId, Integer pid, String displayId) {
         Contest contest = contestMapper.getContestById(contestId);
         if(contest == null){
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
         Problem problem = problemMapper.getById(pid);// 判断题目是否存在
         if(problem == null){
-            throw new com.oj_system.exception.model.BizException("题目不存在");
+            throw new BizException("题目不存在");
         }
         // 比赛已经开始或结束，不能添加题目
         if(contest.getStartTime().isBefore(Instant.now())){
-            throw new com.oj_system.exception.model.BizException("比赛已经开始或结束，不能添加题目");
+            throw new BizException("比赛已经开始或结束，不能添加题目");
         }
         contestMapper.addProblemToContest(contestId, pid, displayId);
     }
@@ -233,17 +238,17 @@ public class ContestServiceImpl implements ContestService {
     public List<ContestProblemVO> getContestProblems(Long contestId) {
         Contest contest = contestMapper.getContestById(contestId);
         if(contest == null){
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
-        // 管理员可随时查看题目列表（编辑比赛时用）
+        // 有修改权限的用户可随时查看题目（编辑比赛时用），不触发个人计时
         Long userId = ThreadLocalUtil.getCurrentId();
-        boolean isAdmin = userMapper.getUserRolesById(userId).stream()
-                .anyMatch(r -> "admin".equals(r.getName()) || "super-admin".equals(r.getName()));
-        if (!isAdmin && contest.getStartTime().isAfter(Instant.now())) {
-            throw new com.oj_system.exception.model.BizException("比赛未开始，不能查看题目");
+        boolean canManageContest = SecurityContextHolder
+                .getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> PermissionConstants.CONTEST_UPDATE.equals(a.getAuthority()));
+        if (!canManageContest && contest.getStartTime().isAfter(Instant.now())) {
+            throw new BizException("比赛未开始，不能查看题目");
         }
-        // 首次访问题目时记录用户开始时间（非管理员）
-        if (!isAdmin) {
+        if (!canManageContest) {
             ensureUserStartTime(contestId, userId);
         }
         return contestMapper.getContestProblems(contestId);
@@ -280,20 +285,20 @@ public class ContestServiceImpl implements ContestService {
         // 验证比赛是否存在
         Contest contest = contestMapper.getContestById(contestId);
         if (contest == null) {
-            throw new com.oj_system.exception.model.BizException("比赛不存在");
+            throw new BizException("比赛不存在");
         }
 
         // 获取排行榜数据
         List<ContestRankingVO> rankingList = contestMapper.getContestRankingData(contestId);
         if (rankingList == null) {
-            rankingList = new java.util.ArrayList<>();
+            rankingList = new ArrayList<>();
         }
 
         // 设置排名
         int rank = 1;
         for (ContestRankingVO vo : rankingList) {
             vo.setRank(rank++);
-            vo.setProblemDetails(new java.util.ArrayList<>());
+            vo.setProblemDetails(new ArrayList<>());
         }
 
         return rankingList;
@@ -349,7 +354,7 @@ public class ContestServiceImpl implements ContestService {
         Contest contest = contestMapper.getContestById(contestId);
         if (contest == null) return -1;
 
-        java.sql.Timestamp ts = contestMapper.getUserStartTime(contestId, userId);
+        Timestamp ts = contestMapper.getUserStartTime(contestId, userId);
         Integer duration = contest.getDuration();
         Instant endTime = contest.getEndTime();
         if (ts == null || duration == null || endTime == null) return -1;
@@ -370,7 +375,7 @@ public class ContestServiceImpl implements ContestService {
         Contest contest = contestMapper.getContestById(contestId);
         if (contest == null) return true;
 
-        java.sql.Timestamp ts = contestMapper.getUserStartTime(contestId, userId);
+        Timestamp ts = contestMapper.getUserStartTime(contestId, userId);
         Integer duration = contest.getDuration();
         Instant endTime = contest.getEndTime();
         if (ts == null || duration == null || endTime == null) return false;

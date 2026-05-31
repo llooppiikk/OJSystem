@@ -25,8 +25,11 @@ public class ContestStatusUpdater {
         List<Contest> contests = contestService.getActiveOrUpcomingContests();
         for (Contest contest : contests) {
             Instant startTime = contest.getStartTime();
-            Instant endTime = startTime.plus(contest.getDuration(), ChronoUnit.MINUTES);
-            if (endTime.isBefore(now) && contest.getStatus() != ContestStatus.ENDED.getCode()) {
+            Instant contestEnd = contest.getEndTime();
+            if (contestEnd == null) {
+                contestEnd = startTime.plus(contest.getDuration(), ChronoUnit.MINUTES);
+            }
+            if (contestEnd.isBefore(now) && contest.getStatus() != ContestStatus.ENDED.getCode()) {
                 contestService.updateContestStatus(contest.getId(), ContestStatus.ENDED.getCode());
             }
             if (startTime.isBefore(now) && contest.getStatus() != ContestStatus.ACTIVE.getCode()) {

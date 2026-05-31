@@ -1,14 +1,10 @@
 package com.oj_judge.dockerpool;
 
 import com.oj_judge.common.exception.SystemException;
-import com.oj_judge.dockerpool.DockerContainer;
-import com.oj_judge.dockerpool.DockerContainerFactory;
 import lombok.Getter;
-
 import java.util.Set;
 import java.util.concurrent.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicInteger;
+
 
 /**
  * 容器池执行器

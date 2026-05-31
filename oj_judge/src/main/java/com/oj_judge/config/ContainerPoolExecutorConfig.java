@@ -10,6 +10,9 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 容器池执行器配置类
+ */
 @Configuration
 @RequiredArgsConstructor
 public class ContainerPoolExecutorConfig {

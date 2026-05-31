@@ -12,6 +12,7 @@ import com.oj_system.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import com.oj_system.mapper.UserMapper;
 import com.oj_system.exception.model.VerificationCodeException;
@@ -89,7 +90,7 @@ public class UserServiceImpl implements UserService {
             user.setEmail(newEmail);
             userMapper.update(user);
             log.info("用户邮箱更新成功: userId={}, newEmail={}", userId, newEmail);
-        } catch (org.springframework.dao.DuplicateKeyException e) {
+        } catch (DuplicateKeyException e) {
             throw new BizException("该邮箱已被使用");
         } catch (Exception e) {
             log.error("更新邮箱失败", e);

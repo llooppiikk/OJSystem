@@ -49,15 +49,15 @@ public abstract class DockerContainer {
     public ExecCreateCmdResponse createCmd(String... cmd) {
         return dockerClient.execCreateCmd(containerId)
                 // 输入、输出和错误输出都使用标准输入输出
-                .withAttachStdout(true)
-                .withAttachStderr(true)
-                .withAttachStdin(true)
-                .withCmd(cmd)
+                .withAttachStdout(true)//标准输出流
+                .withAttachStderr(true)//错误输出流
+                .withAttachStdin(true)//标准输入流
+                .withCmd(cmd)//命令
                 .exec();
     }
 
     /**
-     * 执行命令
+     * 执行命令(无输入)
      * @param cmd
      * @param timeout
      * @param unit
@@ -77,7 +77,7 @@ public abstract class DockerContainer {
                 //使用 ResultCallback.Adapter 异步接收命令输出的每一帧数据
                 .exec(new ResultCallback.Adapter<Frame>() {
                     @Override
-                    public void onNext(Frame frame) {
+                    public void onNext(Frame frame) { //每帧数据到达时调用
                         try {
                             if (frame.getStreamType() == StreamType.STDOUT) {
                                 out.write(frame.getPayload());
@@ -88,20 +88,20 @@ public abstract class DockerContainer {
                             throw new RuntimeException("Error writing to output streams", e);
                         }
                     }
-                }).awaitCompletion(timeout, unit);
-
+                }).awaitCompletion(timeout, unit);//阻塞等待完成或超时
+        //查询命令退出码（0=正常，非0=错误）
         long exitCode = dockerClient.inspectExecCmd(execID).exec().getExitCode();
 
         return CmdExecResult.builder()
                 .stdout(out.toString(StandardCharsets.UTF_8))
                 .stderr(err.toString(StandardCharsets.UTF_8))
-                .isTimeout(!awaited)
-                .exitCode((int) exitCode)
+                .isTimeout(!awaited)//超时标记
+                .exitCode((int) exitCode) //退出码
                 .build();
     }
 
     /**
-     * 执行命令
+     * 执行命令（有输入）
      * @param cmd
      * @param stdin
      * @param timeout

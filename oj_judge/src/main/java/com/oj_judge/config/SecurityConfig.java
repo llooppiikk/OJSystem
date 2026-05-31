@@ -8,7 +8,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Spring Security 配置类
- * 放行判题接口，允许 oj_api 服务调用
+ * 关掉默认认证、放行 /api/judge
  */
 @Configuration
 @EnableWebSecurity

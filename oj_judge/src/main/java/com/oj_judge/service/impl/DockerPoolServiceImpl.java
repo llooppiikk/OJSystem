@@ -13,8 +13,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * @author zazhi
- * @since 2025/7/20 17:39
+ * @author 狗蛋
+ * @date 2026/3/2
+ * @description: DockerPoolServiceImpl 类实现了 DockerPoolService 接口，用于管理 Docker 容器池
  */
 @Service
 @RequiredArgsConstructor
@@ -30,6 +31,7 @@ public class DockerPoolServiceImpl implements DockerPoolService {
         List<ContainerInfo> containerInfoList = new ArrayList<>();
 
         for(CodeExecContainer container : containers){
+            //调 Docker API inspect 获取容器完整信息
             InspectContainerResponse inspectContainerResponse = container.inspectContainer();
 
             // 从 Docker 容器响应中提取信息
@@ -38,17 +40,17 @@ public class DockerPoolServiceImpl implements DockerPoolService {
             containerInfo.setName(inspectContainerResponse.getName());
             containerInfo.setImage(inspectContainerResponse.getConfig().getImage());
 
-            // 设置容器状态
+            // 容器状态
             String dockerState = inspectContainerResponse.getState().getStatus();
             containerInfo.setState(dockerState);
 
             // 根据 Docker 状态设置我们的业务状态
             if ("running".equals(dockerState)) {
-                containerInfo.setStatus("running");
+                containerInfo.setStatus("running");// 运行中
             } else if ("exited".equals(dockerState)) {
-                containerInfo.setStatus("idle");
+                containerInfo.setStatus("idle");// 空闲
             } else {
-                containerInfo.setStatus("error");
+                containerInfo.setStatus("error");// 错误
             }
 
             // 设置创建时间

@@ -20,6 +20,7 @@ import com.oj_system.pojo.vo.TestSampleResultVO;
 import com.oj_system.service.ContestService;
 import com.oj_system.service.JudgeService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,7 +28,9 @@ import org.springframework.beans.factory.annotation.Value;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import com.oj_system.common.constant.PermissionConstants;
 import static com.oj_system.pojo.enums.JudgeStatus.PENDING;
 
 @Service
@@ -110,7 +113,7 @@ public class JudgeServiceImpl implements JudgeService {
             if (contestService.isUserTimeExpired(judgeDTO.getContestId(), userId)) {
                 throw new BizException("比赛时间已耗尽");
             }
-
+            //
             String displayId = contestMapper.getDisplayId(judgeDTO.getContestId(), judgeDTO.getPid());
 
             // 查找该用户在此比赛该题的已有记录，避免重复插入导致 attempts 被重置
@@ -123,15 +126,25 @@ public class JudgeServiceImpl implements JudgeService {
                 contestSubmissionMapper.update(existing);
             } else {
                 ContestSubmission cs = ContestSubmission.builder()
+                        // 比赛id
                         .contestId(judgeDTO.getContestId())
+                        // 用户id
                         .userId(userId)
+                        // 题目id
                         .pid(judgeDTO.getPid())
+                        // 显示id
                         .displayId(displayId)
+                        // 提交id
                         .submissionId(submission.getId())
+                        // 状态
                         .status(PENDING.getName())
+                        // 是否通过
                         .isAccepted(false)
+                        // 尝试次数
                         .attempts(0)
+                        // 首次通过时间
                         .penalty(0)
+                        // 提交时间
                         .submitTime(new Timestamp(System.currentTimeMillis()))
                         .build();
                 contestSubmissionMapper.insert(cs);
@@ -170,15 +183,16 @@ public class JudgeServiceImpl implements JudgeService {
     public PageResult<SubmissionPageVO> getSubmissionsByPage(SubmissionQueryDTO submissionQueryDTO) {
         Long userId = ThreadLocalUtil.getCurrentId();
 
-        // 检查是否是管理员
-        List<Role> roles = userMapper.getUserRolesById(userId);
-        boolean isAdmin = roles.stream().anyMatch(r -> "admin".equals(r.getName()) || "super-admin".equals(r.getName()));
+        // 检查是否有查看全部提交的权限
+        boolean canSeeAll = SecurityContextHolder
+                .getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> PermissionConstants.SUBMISSION_LIST_ALL.equals(a.getAuthority()));
 
-        // 非管理员只能看到自己的提交
-        if (!isAdmin) {
+        // 无权限则只能看到自己的提交
+        if (!canSeeAll) {
             submissionQueryDTO.setUserId(userId);
         }
-
+        //PageHelper.startPage会对接下来的唯一一次查询进行包装，返回一个包装过的List
         PageHelper.startPage(submissionQueryDTO.getCurrentPage(), submissionQueryDTO.getLimit());
         Page<SubmissionPageVO> res = judgeMapper.getSubmissionsByPage(submissionQueryDTO);
         return new PageResult<>(res.getTotal(), res.getResult());
@@ -257,7 +271,7 @@ public class JudgeServiceImpl implements JudgeService {
     private TestSampleResultVO convertToTestSampleResultVO(JudgerResultData judgerResult) {
         List<TestCaseResultVO> testCaseResults = null;
         if (judgerResult.getTestCaseResults() != null) {
-            testCaseResults = new java.util.ArrayList<>();
+            testCaseResults = new ArrayList<>();
             int index = 1;
             for (JudgerCaseResult result : judgerResult.getTestCaseResults()) {
                 TestCaseResultVO vo = new TestCaseResultVO();
@@ -283,9 +297,12 @@ public class JudgeServiceImpl implements JudgeService {
      * 更新比赛提交记录
      */
     public void updateContestSubmission(JudgeResult judgeResult) {
+        // 先更新 submission 表
+        updateSubmission(judgeResult);
+
         // 查询 submission 获取 contestId
         Submission submission = judgeMapper.getSubmissionById(judgeResult.getTaskId());
-        
+
         if (submission == null || submission.getContestId() == null || submission.getContestId() == 0) {
             return; // 非比赛提交，跳过
         }

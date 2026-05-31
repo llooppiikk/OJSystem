@@ -19,6 +19,23 @@ public abstract class SandBox {
     }
 
     /**
+     * 构建编译命令
+     * @return 编译命令数组
+     */
+    abstract String[] buildCompileCommand();
+    /**
+     * 构建运行命令
+     * @return 运行命令数组
+     */
+    abstract String[] buildRunCommand();
+
+    /**
+     * 构建代码文件名
+     * @return 代码文件名
+     */
+    abstract String buildCodeFileName();
+
+    /**
      * 编译代码（如果是编译型语言）
      * @param container 当前容器对象
      */
@@ -34,12 +51,6 @@ public abstract class SandBox {
             throw new CompilationException("编译错误: " + res.getStderr());
         }
     }
-
-    /**
-     * 构建编译命令
-     * @return 编译命令数组
-     */
-    abstract String[] buildCompileCommand();
 
     private String[] buildTimeCommand() {
         return new String[]{"time", "-f", "__TIME__:%U %S %E %M"};
@@ -82,7 +93,7 @@ public abstract class SandBox {
         }
         // 检查是否运行出错 stderr返回值预期格式：__TIME__:用户态CPU时间 内核态CPU时间 总耗时:分钟:秒 最大内存(KB)
         if (res.getStderr().startsWith("__TIME__:")) {
-            //按空格分割
+            //按空格分割，去掉 "__TIME__:" 前缀
             String[] parts = res.getStderr().substring(9).trim().split("\\s+");
             // 将时间转换为毫秒 parts[2] 是总耗时（格式 M:SS.ms） 取冒号后的秒数部分 × 1000 转为毫秒
             long timeUsed = (long)(Double.parseDouble(parts[2].split(":")[1]) * 1000);
@@ -94,17 +105,6 @@ public abstract class SandBox {
         }
     }
 
-    /**
-     * 构建运行命令
-     * @return 运行命令数组
-     */
-    abstract String[] buildRunCommand();
-
-    /**
-     * 构建代码文件名
-     * @return 代码文件名
-     */
-    abstract String buildCodeFileName();
 
     /**
      * 保存代码到指定工作目录

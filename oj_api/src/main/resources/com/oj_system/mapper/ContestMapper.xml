@@ -45,10 +45,9 @@
         END AS status,
         c.type,
         u.username AS createUserName,
-        COUNT(cu.id) AS registerCount
+        (SELECT COUNT(*) FROM contest_user cu WHERE cu.contest_id = c.id) AS registerCount
         FROM contest c
         LEFT JOIN user u on c.create_user = u.id
-        LEFT JOIN contest_user cu on c.id = cu.contest_id
         <where>
             <if test="keyword != null and keyword != ''">
                 AND c.title like concat('%', #{keyword}, '%')
@@ -65,18 +64,16 @@
             </if>
             AND c.visible = 0
         </where>
-        GROUP BY c.id, c.title, c.start_time, c.end_time, c.duration,
-        CASE
-            WHEN c.start_time > NOW() THEN 0
-            WHEN c.end_time &lt; NOW() THEN 2
-            ELSE 1
-        END, c.type, u.username
         ORDER BY c.start_time DESC
     </select>
 
     <select id="pageMyContests" resultType="com.oj_system.pojo.vo.ContestPageVO">
         SELECT
-        c.id, c.title, c.start_time, c.end_time, c.duration,
+        c.id,
+        c.title,
+        c.start_time,
+        c.end_time,
+        c.duration,
         CASE
             WHEN c.start_time > NOW() THEN 0
             WHEN c.end_time &lt; NOW() THEN 2
@@ -84,20 +81,13 @@
         END AS status,
         c.type, c.visible,
         u.username AS createUserName,
-        COUNT(cu.id) AS registerCount
+        (SELECT COUNT(*) FROM contest_user cu WHERE cu.contest_id = c.id) AS registerCount
         FROM contest c
         LEFT JOIN user u on c.create_user = u.id
-        LEFT JOIN contest_user cu on c.id = cu.contest_id
         WHERE c.create_user = #{userId}
         <if test="keyword != null and keyword != ''">
             AND c.title like concat('%', #{keyword}, '%')
         </if>
-        GROUP BY c.id, c.title, c.start_time, c.end_time, c.duration,
-        CASE
-            WHEN c.start_time > NOW() THEN 0
-            WHEN c.end_time &lt; NOW() THEN 2
-            ELSE 1
-        END, c.type, c.visible, u.username
         ORDER BY c.start_time DESC
     </select>
 

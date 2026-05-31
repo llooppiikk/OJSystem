@@ -358,7 +358,7 @@ public class AuthServiceImpl implements AuthService {
         try {
             authMapper.addRoleToUser(roleId, userId);
             log.info("添加角色到用户成功: roleId={}, userId={}", roleId, userId);
-        } catch (org.springframework.dao.DuplicateKeyException e) {
+        } catch (DuplicateKeyException e) {
             throw new BizException("该用户已有此角色");
         } catch (Exception e) {
             log.error("添加角色失败", e);

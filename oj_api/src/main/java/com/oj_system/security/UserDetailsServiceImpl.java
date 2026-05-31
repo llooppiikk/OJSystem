@@ -1,5 +1,6 @@
 package com.oj_system.security;
 
+import com.oj_system.exception.model.BizException;
 import com.oj_system.pojo.entity.Permission;
 import com.oj_system.pojo.entity.Role;
 import com.oj_system.pojo.entity.User;
@@ -30,7 +31,7 @@ public class UserDetailsServiceImpl {
         User user = userService.findUserById(userId);
         if (user == null) {
             log.error("用户不存在: userId={}", userId);
-            throw new com.oj_system.exception.model.BizException("用户不存在");
+            throw new BizException("用户不存在");
         }
 
         // 查询用户角色

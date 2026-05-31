@@ -20,10 +20,7 @@ public class JudgeResultListener implements RocketMQListener<JudgeResult> {
     public void onMessage(JudgeResult judgeResult) {
         log.info("JUDGE RESULT: {}", judgeResult);
         
-        // 1. 更新 submission
-        judgeService.updateSubmission(judgeResult);
-        
-        // 2. 如果是比赛提交，更新 contest_submission
+        // 更新提交记录（含比赛提交的额外处理）
         judgeService.updateContestSubmission(judgeResult);
     }
 }

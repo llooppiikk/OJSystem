@@ -7,10 +7,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-/**
- * @author zazhi
- * @since 2025/7/20 17:21
- */
 @Controller
 @RequestMapping("docker/pool")
 @RequiredArgsConstructor

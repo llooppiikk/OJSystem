@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.oj_system.pojo.vo.SubmissionInfoVO;
 import com.oj_system.pojo.vo.SubmissionPageVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -48,13 +50,13 @@ public interface JudgeMapper {
     /**
      * 根据ID查询Submission实体
      */
-    @org.apache.ibatis.annotations.Select("SELECT * FROM submission WHERE id = #{id}")
+    @Select("SELECT * FROM submission WHERE id = #{id}")
     Submission getSubmissionById(Long id);
 
     /**
      * 查询超时的PENDING/JUDGING提交ID列表
      */
-    List<Long> findStuckPendingSubmissions(@org.apache.ibatis.annotations.Param("minutes") int minutes);
+    List<Long> findStuckPendingSubmissions(@Param("minutes") int minutes);
 
 }
 

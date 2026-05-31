@@ -24,14 +24,15 @@ public class DockerConfig {
 
     /**
      * 配置 Docker 客户端
-     *
      * @return DockerClient
      */
     @Bean
     public DockerClient dockerClient() {
         log.info("生成 Docker 客户端");
+        // 创建默认配置，自动检测DOCKER_HOST环境变量或系统默认路径
         DockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder().build();
 
+        // 创建 HTTP 客户端
         DockerHttpClient httpClient = new ApacheDockerHttpClient.Builder()
                 // 设置 Docker 主机
                 .dockerHost(config.getDockerHost())
@@ -44,7 +45,7 @@ public class DockerConfig {
                 // 读取超时
                 .responseTimeout(Duration.ofSeconds(45))
                 .build();
-
+        // 组合配置和HTTP客户端，创建最终的DockerClient实例
         return DockerClientImpl.getInstance(config, httpClient);
     }
 }

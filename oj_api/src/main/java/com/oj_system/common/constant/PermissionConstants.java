@@ -24,6 +24,10 @@ public class PermissionConstants {
     // 题目标签权限
     public static final String PROBLEM_TAG_ADD = "problem-tag:add";
 
+    // 提交权限
+    public static final String SUBMISSION_CREATE = "submission:create";
+    public static final String SUBMISSION_LIST_ALL = "submission:list-all";
+
     // 比赛权限
     public static final String CONTEST_CREATE = "contest:create";
     public static final String CONTEST_LIST = "contest:list";

@@ -14,6 +14,7 @@ import java.util.UUID;
 
 /**
  * @author 狗蛋
+ * @Param 代码执行容器工厂类
  * @date 2026/3/2
  * @description: CodeExecContainerFactory 类用于创建 CodeExecContainer 实例
  */
@@ -37,6 +38,11 @@ public class CodeExecContainerFactory implements DockerContainerFactory<CodeExec
         this.imageName = imageName;
     }
 
+    /**
+     * 沙箱约束配置
+     * @param hostWorkDir 工作目录
+     * @return HostConfig 对象
+     */
     private HostConfig buildHostConfig(String hostWorkDir) {
         Map<String, String> tmpFs = new HashMap<>();
         tmpFs.put("/tmp", "rw,noexec,nosuid,size=64m");
@@ -57,7 +63,7 @@ public class CodeExecContainerFactory implements DockerContainerFactory<CodeExec
                 .withNetworkMode("none")
                 // 文件系统只读
                 .withReadonlyRootfs(true)
-                // 临时文件系统，仅/tmp可读写
+                // 临时文件系统，仅/tmp可写
                 .withTmpFs(tmpFs);
     }
 

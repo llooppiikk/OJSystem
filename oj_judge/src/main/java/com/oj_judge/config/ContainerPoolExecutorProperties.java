@@ -4,6 +4,9 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+/**
+ * 容器池执行器属性配置类
+ */
 @Component
 @ConfigurationProperties(prefix = "z-judger.docker.pool")
 @Data
