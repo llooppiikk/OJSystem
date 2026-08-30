@@ -18,7 +18,7 @@ public class ContestSubmission {
     private Long id;
     private Long contestId;           // 比赛ID
     private Long userId;              // 用户ID
-    private Integer pid;              // 题目主键ID
+    private Long pid;              // 题目主键ID
     private String displayId;         // 题目显示ID (A/B/C)
     private Long submissionId;        // 关联submission表ID
     private String status;            // 状态

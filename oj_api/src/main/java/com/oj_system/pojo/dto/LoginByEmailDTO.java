@@ -2,6 +2,7 @@ package com.oj_system.pojo.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Builder;
 import lombok.Data;
 
 import java.io.Serializable;

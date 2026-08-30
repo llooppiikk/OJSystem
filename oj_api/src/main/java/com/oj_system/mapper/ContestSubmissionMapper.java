@@ -27,5 +27,5 @@ public interface ContestSubmissionMapper {
     @Select("SELECT * FROM contest_submission WHERE contest_id = #{contestId} AND user_id = #{userId} AND pid = #{pid} ORDER BY id DESC LIMIT 1")
     ContestSubmission getByContestUserProblem(@Param("contestId") Long contestId, 
                                                @Param("userId") Long userId, 
-                                               @Param("pid") Integer pid);
+                                               @Param("pid") Long pid);
 }

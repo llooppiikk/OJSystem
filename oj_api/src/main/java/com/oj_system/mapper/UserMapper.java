@@ -85,7 +85,10 @@ public interface UserMapper{
     List<User> searchByUsername(String keyword);
 
     @Select("select u.id, u.username, u.email from user u inner join user_role ur on u.id = ur.user_id where ur.role_id = #{roleId}")
-    List<User> getUsersByRoleId(Integer roleId);
+    List<User> getUsersByRoleId(Long roleId);
+
+    @Insert("insert into user_role(user_id, role_id) values(#{userId}, #{roleId})")
+    void addRole(@Param("userId") Long userId, @Param("roleId") Long roleId);
 
 }
 

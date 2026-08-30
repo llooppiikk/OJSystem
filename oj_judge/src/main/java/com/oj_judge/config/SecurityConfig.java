@@ -19,7 +19,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/judge").permitAll()  // 放行判题接口
+                .requestMatchers("/api/judge", "/docker/pool").permitAll()
                 .anyRequest().authenticated()
             );
         return http.build();

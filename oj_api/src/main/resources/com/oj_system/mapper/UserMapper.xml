@@ -30,12 +30,17 @@
         from permission p
         join role_permission rp on p.id = rp.permission_id
         <where>
-            <if test="roles != null and roles.size() > 0">
-                AND rp.role_id IN
-                <foreach collection="roles" item="role" open="(" separator="," close=")">
-                #{role.id}
-                </foreach>
-            </if>
+            <choose>
+                <when test="roles != null and roles.size() > 0">
+                    rp.role_id IN
+                    <foreach collection="roles" item="role" open="(" separator="," close=")">
+                    #{role.id}
+                    </foreach>
+                </when>
+                <otherwise>
+                    1 = 0
+                </otherwise>
+            </choose>
         </where>
     </select>
 </mapper>

@@ -2,6 +2,7 @@ package com.oj_system.exception.handle;
 
 import com.oj_system.exception.model.AuthException;
 import com.oj_system.exception.model.BizException;
+import com.oj_system.exception.model.VerificationCodeException;
 import com.oj_system.pojo.result.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -39,6 +40,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BizException.class)
     public Result handleBizException(BizException e) {
         log.warn("业务异常: {}", e.getMessage());
+        return Result.error(e.getMessage());
+    }
+
+    /**
+     * 处理验证码异常（验证码错误或过期）
+     */
+    @ExceptionHandler(VerificationCodeException.class)
+    public Result handleVerificationCodeException(VerificationCodeException e) {
+        log.warn("验证码异常: {}", e.getMessage());
         return Result.error(e.getMessage());
     }
 

@@ -117,6 +117,7 @@ public class AuthServiceImpl implements AuthService {
         BeanUtils.copyProperties(registerDTO,user);//拷贝属性
         user.setPassword(passwordEncoder.encode(registerDTO.getPassword()));
         userMapper.insert(user);
+        userMapper.addRole(user.getId(), 2L); // 默认分配学生角色
     }
 
     /**
@@ -255,7 +256,7 @@ public class AuthServiceImpl implements AuthService {
      * @param roleName
      * @param description
      */
-    public void addRole(String roleName, String description) {
+    public Role addRole(String roleName, String description) {
         Role role = authMapper.getRoleByName(roleName);
         if(role != null){
             throw new BizException(ROLE_EXISTS);
@@ -265,6 +266,7 @@ public class AuthServiceImpl implements AuthService {
                 .description(description)
                 .build();
         authMapper.addRole(role);
+        return role;
     }
 
     /**
@@ -291,7 +293,7 @@ public class AuthServiceImpl implements AuthService {
      * 删除角色
      * @param id
      */
-    public void deleteRole(Integer id) {
+    public void deleteRole(Long id) {
         // 验证角色是否存在
         Role existingRole = authMapper.getRoleById(id);
         if (existingRole == null) {
@@ -315,7 +317,7 @@ public class AuthServiceImpl implements AuthService {
      * @param roleId
      * @param permissionId
      */
-    public void addPermissionToRole(Integer roleId, Integer permissionId) {
+    public void addPermissionToRole(Long roleId, Integer permissionId) {
         // 验证角色和权限是否存在
         Role role = authMapper.getRoleById(roleId);
         if (role == null) {
@@ -343,7 +345,7 @@ public class AuthServiceImpl implements AuthService {
      * @param roleId
      * @param userId
      */
-    public void addRoleToUser(Integer roleId, Long userId) {
+    public void addRoleToUser(Long roleId, Long userId) {
         // 验证角色和用户是否存在
         Role role = authMapper.getRoleById(roleId);
         if (role == null) {
@@ -369,7 +371,7 @@ public class AuthServiceImpl implements AuthService {
     /**
      * 从用户移除角色
      */
-    public void removeRoleFromUser(Integer roleId, Long userId) {
+    public void removeRoleFromUser(Long roleId, Long userId) {
         authMapper.removeRoleFromUser(roleId, userId);
         log.info("从用户移除角色成功: roleId={}, userId={}", roleId, userId);
     }
@@ -377,7 +379,7 @@ public class AuthServiceImpl implements AuthService {
     /**
      * 获取角色的已有权限
      */
-    public List<Permission> getPermissionsByRoleId(Integer roleId) {
+    public List<Permission> getPermissionsByRoleId(Long roleId) {
         return authMapper.getPermissionsByRoleId(roleId);
     }
 

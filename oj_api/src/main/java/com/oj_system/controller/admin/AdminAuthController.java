@@ -39,10 +39,10 @@ public class AdminAuthController {
     @PostMapping("/role")
     @Operation(summary = "添加角色")
     @PreAuthorize("hasAuthority('" + ROLE_ADD + "')")
-    public Result addRole(@RequestParam String roleName, @RequestParam String description) {
+    public Result<Role> addRole(@RequestParam String roleName, @RequestParam String description) {
         log.info("添加角色：{}, {}", roleName, description);
-        authService.addRole(roleName, description);
-        return Result.success();
+
+        return Result.success(authService.addRole(roleName, description));
     }
 
     @PutMapping("/role")
@@ -57,7 +57,7 @@ public class AdminAuthController {
     @DeleteMapping("/role")
     @Operation(summary = "删除角色")
     @PreAuthorize("hasAuthority('" + ROLE_DELETE + "')")
-    public Result deleteRole(@RequestParam Integer id) {
+    public Result deleteRole(@RequestParam Long id) {
         log.info("删除角色：{}", id);
         authService.deleteRole(id);
         return Result.success();
@@ -71,6 +71,9 @@ public class AdminAuthController {
         return Result.success(authService.getRoles());
     }
 
+
+
+
     //获取所有权限
     @GetMapping("/permission")
     @Operation(summary = "获取所有权限")
@@ -83,7 +86,7 @@ public class AdminAuthController {
     @PostMapping("/add-permission-to-role")
     @Operation(summary = "添加权限到角色")
     @PreAuthorize("hasAuthority('" + ROLE_ADD_PERMISSION + "')")
-    public Result addPermissionToRole(@RequestParam Integer roleId, @RequestParam Integer permissionId) {
+    public Result addPermissionToRole(@RequestParam Long roleId, @RequestParam Integer permissionId) {
         log.info("添加权限到角色：{}, {}", roleId, permissionId);
         authService.addPermissionToRole(roleId, permissionId);
         return Result.success();
@@ -92,7 +95,7 @@ public class AdminAuthController {
     @PostMapping("/add-role-to-user")
     @Operation(summary = "添加角色到用户")
     @PreAuthorize("hasAuthority('" + USER_ADD_ROLE + "')")
-    public Result addRoleToUser(@RequestParam Integer roleId, @RequestParam Long userId) {
+    public Result addRoleToUser(@RequestParam Long roleId, @RequestParam Long userId) {
         log.info("添加角色到用户：{}, {}", roleId, userId);
         authService.addRoleToUser(roleId, userId);
         return Result.success();
@@ -108,7 +111,7 @@ public class AdminAuthController {
     @DeleteMapping("/remove-role-from-user")
     @Operation(summary = "从用户移除角色")
     @PreAuthorize("hasAuthority('" + USER_ADD_ROLE + "')")
-    public Result removeRoleFromUser(@RequestParam Integer roleId, @RequestParam Long userId) {
+    public Result removeRoleFromUser(@RequestParam Long roleId, @RequestParam Long userId) {
         log.info("从用户移除角色: roleId={}, userId={}", roleId, userId);
         authService.removeRoleFromUser(roleId, userId);
         return Result.success();
@@ -117,7 +120,7 @@ public class AdminAuthController {
     @GetMapping("/role/{roleId}/permissions")
     @Operation(summary = "获取角色的已有权限")
     @PreAuthorize("hasAuthority('" + ROLE_LIST + "')")
-    public Result<List<Permission>> getRolePermissions(@PathVariable Integer roleId) {
+    public Result<List<Permission>> getRolePermissions(@PathVariable Long roleId) {
         log.info("获取角色权限: roleId={}", roleId);
         return Result.success(authService.getPermissionsByRoleId(roleId));
     }
@@ -125,7 +128,7 @@ public class AdminAuthController {
     @GetMapping("/role/{roleId}/users")
     @Operation(summary = "获取拥有指定角色的用户列表")
     @PreAuthorize("hasAuthority('" + ROLE_LIST + "')")
-    public Result<List<User>> getRoleUsers(@PathVariable Integer roleId) {
+    public Result<List<User>> getRoleUsers(@PathVariable Long roleId) {
         log.info("获取角色用户: roleId={}", roleId);
         return Result.success(userService.getUsersByRoleId(roleId));
     }

@@ -19,8 +19,8 @@
                 <router-link to="/admin/contest/manage">
                   <el-dropdown-item>比赛管理</el-dropdown-item>
                 </router-link>
-                <router-link to="/admin/auth/roles">
-                  <el-dropdown-item>权限管理</el-dropdown-item>
+                <router-link v-if="authStore.roles.includes('super-admin')" to="/admin/auth/roles">
+                  <el-dropdown-item>角色管理</el-dropdown-item>
                 </router-link>
               </el-dropdown-menu>
             </template>

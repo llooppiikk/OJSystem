@@ -23,7 +23,7 @@ public class JudgeTask {
     private Long taskId;
 
     // 题目主键ID
-    private Integer pid;
+    private Long pid;
 
     // 提交用户的 ID
     private Long userId;

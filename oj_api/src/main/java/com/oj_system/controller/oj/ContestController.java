@@ -1,6 +1,7 @@
 package com.oj_system.controller.oj;
 
 import com.oj_system.common.Util.ThreadLocalUtil;
+import com.oj_system.pojo.dto.JudgeDTO;
 import com.oj_system.pojo.result.PageResult;
 import com.oj_system.pojo.result.Result;
 import com.oj_system.pojo.vo.ContestPageVO;
@@ -17,6 +18,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static com.oj_system.common.constant.PermissionConstants.CONTEST_JOIN;
+import static com.oj_system.common.constant.PermissionConstants.CONTEST_SUBMIT;
 
 /**
  * @author zazhi
@@ -59,6 +63,7 @@ public class ContestController {
 
     @PostMapping("/register")
     @Operation(summary = "报名比赛")
+    @PreAuthorize("hasAuthority('" + CONTEST_JOIN + "')")
     public Result registerContest(@RequestParam Long contestId) {
         log.info("报名比赛");
 
@@ -76,9 +81,10 @@ public class ContestController {
     }
 
     // 比赛中提交代码
+    @PreAuthorize("hasAuthority('" + CONTEST_SUBMIT + "')")
     @PostMapping("/{contestId}/submit")
     @Operation(summary = "比赛中提交代码")
-    public Result<Long> submitInContest(@PathVariable Long contestId, @RequestBody com.oj_system.pojo.dto.JudgeDTO dto) {
+    public Result<Long> submitInContest(@PathVariable Long contestId, @RequestBody JudgeDTO dto) {
         log.info("比赛中提交代码: contestId={}", contestId);
         dto.setContestId(contestId);
         Long submissionId = judgeService.submitCode(dto);

@@ -29,7 +29,7 @@ import java.util.List;
          * @param id
          */
         @Delete("delete from role where id = #{id}")
-        void deleteRole(Integer id);
+        void deleteRole(Long id);
 
         /**
          * 获取所有角色
@@ -44,7 +44,7 @@ import java.util.List;
          * @param permissionId
          */
         @Insert("insert into role_permission (role_id, permission_id) values (#{roleId}, #{permissionId})")
-        void addPermissionToRole(Integer roleId, Integer permissionId);
+        void addPermissionToRole(Long roleId, Integer permissionId);
 
         /**
          * 添加角色到用户
@@ -52,7 +52,7 @@ import java.util.List;
          * @param userId
          */
         @Insert("insert into user_role (role_id, user_id) values (#{roleId}, #{userId})")
-        void addRoleToUser(Integer roleId, Long userId);
+        void addRoleToUser(Long roleId, Long userId);
 
         /**
          * 获取所有权限
@@ -75,7 +75,7 @@ import java.util.List;
          * @return
          */
         @Select("select * from role where id = #{id}")
-        Role getRoleById(Integer id);
+        Role getRoleById(Long id);
         
         /**
          * 根据ID查询权限
@@ -100,7 +100,7 @@ import java.util.List;
          * @return
          */
         @Select("select p.* from role_permission rp left join permission p on rp.permission_id = p.id where rp.role_id = #{roleId}")
-        List<Permission> getPermissionsByRoleId(Integer roleId);
+        List<Permission> getPermissionsByRoleId(Long roleId);
 
         /**
          * 查看用户是否有角色
@@ -115,6 +115,6 @@ import java.util.List;
          * 从用户移除角色
          */
         @Delete("delete from user_role where user_id = #{userId} and role_id = #{roleId}")
-        void removeRoleFromUser(@Param("roleId") Integer roleId, @Param("userId") Long userId);
+        void removeRoleFromUser(@Param("roleId") Long roleId, @Param("userId") Long userId);
     }
 

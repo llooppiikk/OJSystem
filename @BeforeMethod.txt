@@ -1,0 +1,239 @@
+========================================================================
+第 4 点改造方案：用 @BeforeMethod 建立「每个测试用例的角色声明机制」
+========================================================================
+
+一、当前问题（为什么跑不起来）
+
+  现状链路：
+    AdminAuthClient.addRole() 里调 UserThread.setRole(ADMIN)  ->  AuthFilter 读到角色 -> 注入 Token
+    其余所有 client 方法都直接用 given()，从不 setRole    ->  AuthFilter 读到 null  -> 不注入 Token
+
+  根因：角色上下文（ThreadLocal）的「设置」被错误地放在了 client 层，而且只做了
+  一个方法。正确的做法是：**client 层只负责「发请求」，角色由「测试层」统一声明**。
+  这就是第 4 点要解决的核心 —— 缺一个统一的、每方法生效的「角色声明入口」。
+
+
+二、关键前提：为什么必须是 @BeforeMethod，而不是 @BeforeClass / @BeforeSuite
+
+  TestNG 的线程模型（并行执行时尤其重要）：
+    - @BeforeMethod -> @Test -> @AfterMethod  ：同一个线程，**保证一致**。
+    - @BeforeClass / @BeforeSuite / @AfterClass ：可能跑在**不同的线程**。
+
+  ThreadLocal 只能在同一线程内可见。所以：
+    - 在 @BeforeSuite / @BeforeClass 里 setRole()，到 @Test 时可能已经换了线程，读到 null。
+    - 在 @BeforeMethod 里 setRole()，@Test 一定能读到，@AfterMethod 一定能清掉。
+
+  你现有的 @AfterMethod clear() 是对的，因为它和 @Test 同线程。
+  同理，角色「设置」也必须放在 @BeforeMethod，和 @Test 同线程，才可靠。
+
+  注意：RestAssured.baseURI 和 RestAssured.filters() 是全局静态的，放 @BeforeSuite 没问题；
+  TokenPool 是 ConcurrentHashMap（跨线程共享），@BeforeSuite 登录放进去也没问题；
+  只有 UserThread（ThreadLocal）必须按「方法级」作用域来设置和清理。
+
+
+三、改造方案总览（4 步）
+
+  1) 新增自定义注解 @RunAs(角色)，标在测试方法或测试类上。
+  2) 在 BaseTest 增加 @BeforeMethod，读注解 -> UserThread.setRole(角色)。
+  3) 把 client 层里所有 UserThread.setRole() 全部删掉，让 client「回归纯净」。
+  4) AuthFilter 完全不用改，它已经会从 ThreadLocal 取角色。
+
+
+四、步骤 1：新增自定义注解 @RunAs
+
+  文件：src/test/java/com/oj_system/RunAs.java
+
+    package com.oj_system;
+
+    import java.lang.annotation.ElementType;
+    import java.lang.annotation.Retention;
+    import java.lang.annotation.RetentionPolicy;
+    import java.lang.annotation.Target;
+
+    /** 声明当前测试用例以哪个角色身份运行 */
+    @Retention(RetentionPolicy.RUNTIME)            // 必须 RUNTIME，@BeforeMethod 靠反射读
+    @Target({ElementType.METHOD, ElementType.TYPE}) // 可标在方法上，也可标在类上
+    public @interface RunAs {
+        UserRole value();
+    }
+
+
+五、步骤 2：改造 BaseTest，增加 @BeforeMethod
+
+  文件：src/test/java/com/oj_system/test/BaseTest.java
+
+    package com.oj_system.test;
+
+    import com.oj_system.*;
+    import io.restassured.RestAssured;
+    import org.testng.annotations.AfterMethod;
+    import org.testng.annotations.BeforeMethod;
+    import org.testng.annotations.BeforeSuite;
+
+    import java.lang.reflect.Method;
+
+    public class BaseTest {
+
+        @BeforeSuite
+        public void initTestSuite() {
+            RestAssured.baseURI = UrlConfig.handle().baseUrl();
+            AuthSaveToken.loginAndCacheToken(UserRole.STUDENT);
+            AuthSaveToken.loginAndCacheToken(UserRole.TEACHER);
+            AuthSaveToken.loginAndCacheToken(UserRole.ADMIN);
+            RestAssured.filters(new AuthFilter());
+        }
+
+        // ★ 新增：每个测试方法执行前，读取注解声明并设置角色
+        @BeforeMethod
+        public void initRole(Method method) {
+            // 1. 先看方法上的 @RunAs
+            RunAs runAs = method.getAnnotation(RunAs.class);
+            // 2. 方法上没有，再看类上的 @RunAs（方法优先于类）
+            if (runAs == null) {
+                runAs = getClass().getAnnotation(RunAs.class);
+            }
+            // 3. 有注解才设置；没有则保持「未登录/匿名」，供越权、负向用例使用
+            if (runAs != null) {
+                UserThread.setRole(runAs.value());
+            }
+        }
+
+        @AfterMethod
+        public void clearContext() {
+            UserThread.clear();
+        }
+    }
+
+  说明：
+    - TestNG 会自动把 java.lang.reflect.Method 注入到 @BeforeMethod 的参数里，
+      不需要额外配置。
+    - getClass() 拿到的是实际的测试子类（因为 this 是子类实例），
+      所以「类级 @RunAs」也能正确读到。
+
+
+六、步骤 3：让 client 层「回归纯净」（删掉 setRole）
+
+  原则：client 只负责「拼 URL + 拼参数 + 发请求」，不再关心身份。
+
+  改造前（AdminAuthClient.java，有 setRole 污染）：
+    private static RequestSpecification formAs(UserRole role) {
+        UserThread.setRole(role);                 // ← 删掉
+        return given().contentType(ContentType.URLENC);
+    }
+    public static Response addRole(String roleName, String description){
+        return formAs(ADMIN)                      // ← 改成下面这种纯请求
+                .formParam("roleName", roleName)
+                ...
+    }
+
+  改造后（统一风格，和 AdminProblemClient 等保持一致）：
+    public static Response addRole(String roleName, String description) {
+        return given()
+                .contentType(ContentType.URLENC)
+                .formParam("roleName", roleName)
+                .formParam("description", description)
+                .when()
+                .post(UrlConfig.handle().adminAuth() + UrlConfig.handle().curdOfRole());
+    }
+
+  这样 formAs / jsonAs 这两个 helper 可以直接删除；client 全部变成「无状态纯请求」。
+  其余 client（AdminProblemClient、AuthContestClient、oj/*）本来就没 setRole，
+  无需改动 —— 它们会通过 @BeforeMethod 自动获得角色。
+
+
+七、步骤 4：AuthFilter 不用改
+
+  现有实现已经正确：
+    UserRole role = UserThread.getRole();
+    if (role != null) {
+        requestSpec.header("Authorization", "Bearer " + TokenPool.getToken(role));
+    }
+  改造后角色统一由 @BeforeMethod 注入，AuthFilter 继续按原样读取即可。
+
+
+八、测试用例怎么写（使用示例）
+
+  方式 A：方法级声明（一个方法一种角色，最常用）
+
+    public class AdminAuthTest extends BaseTest {
+
+        @Test
+        @RunAs(UserRole.ADMIN)
+        public void addRoleShouldSucceed() {
+            AdminAuthClient.addRole("助教", "测试角色")
+                    .then().statusCode(200);
+        }
+    }
+
+  方式 B：类级声明（整个类都是一种角色，省去重复标注）
+
+    @RunAs(UserRole.ADMIN)
+    public class AdminProblemTest extends BaseTest {
+        @Test
+        public void addProblemShouldSucceed() { ... }
+        @Test
+        public void deleteProblemShouldSucceed() { ... }
+    }
+
+  方式 C：不标注 = 匿名，正好做「越权/未登录」负向用例
+
+    @Test
+    public void addRoleWithoutLoginShouldReturn401() {
+        AdminAuthClient.addRole("助教", "测试角色")
+                .then().statusCode(401);   // 或后端返回的未登录业务码
+    }
+
+
+九、进阶：权限矩阵测试（3 角色 × 接口）
+
+  注解适合「固定角色」的场景；如果要「同一个用例遍历多个角色」，用 DataProvider
+  把角色作为参数传入，并在方法体内手动 setRole 即可（因为此时角色来自参数，不来自注解）：
+
+    @DataProvider(name = "allRoles")
+    public Object[][] allRoles() {
+        return new Object[][]{
+            {UserRole.STUDENT},
+            {UserRole.TEACHER},
+            {UserRole.ADMIN}
+        };
+    }
+
+    @Test(dataProvider = "allRoles")
+    public void adminEndpointAccessControl(UserRole role) {
+        UserThread.setRole(role);          // 参数里的角色，手动声明
+        int expect = role == UserRole.ADMIN ? 200 : 403;  // 假设非管理员应 403
+        AdminAuthClient.getRoles().then().statusCode(expect);
+    }
+
+  这种「角色作为数据」的写法和 @RunAs 注解互补：注解管单角色，DataProvider 管矩阵。
+
+
+十、常见坑与注意事项
+
+  1) 一定要在 @AfterMethod 里 clear()，否则 ThreadLocal 会：
+     - 污染下一条同线程用例（角色串号）；
+     - 在线程池复用线程时造成内存泄漏。你现有的 clearContext() 已经做了，保持即可。
+
+  2) 并行执行时（testng.xml 里 parallel="methods"/"classes"），
+     正因为 @BeforeMethod/@Test/@AfterMethod 保证同线程，ThreadLocal 才安全。
+     不要试图把 setRole 挪到 @BeforeClass，并行下会串号。
+
+  3) @RunAs 的 @Target 里 TYPE 别漏，否则「类级声明」编译不过。
+
+  4) @RunAs 的 Retention 必须是 RUNTIME，否则 @BeforeMethod 里 getAnnotation 拿到 null。
+
+  5) 负向用例（匿名访问）要「真的不设角色」：方法上、类上都别标 @RunAs，
+     initRole 里就会跳过 setRole，AuthFilter 就不会注入 Token。
+
+  6) 如果一个类既标了类级 @RunAs(ADMIN)，某个方法又标了 @RunAs(STUDENT)，
+     initRole 里「方法优先」，该方法按 STUDENT 跑 —— 这是预期行为。
+
+
+十一、改完后的完整链路（对照最初的问题）
+
+  测试层：@RunAs(ADMIN) + @BeforeMethod  ->  UserThread.setRole(ADMIN)
+  过滤层：AuthFilter 读 ThreadLocal       ->  注入 "Bearer " + TokenPool.getToken(ADMIN)
+  客户层：纯请求，不碰角色                 ->  所有接口统一走通鉴权
+
+  一句话总结：把「角色声明」从 client 层上移到「测试层 + @BeforeMethod」，
+  既解决了只有 addRole 一个接口能鉴权的问题（点 2），也顺带理顺了职责分层。

@@ -24,15 +24,17 @@ public class TagServiceImpl implements TagService {
      * 新增标签
      * @param name
      */
-    public void insert(String name) {
-        tagMapper.insert(name);
+    public ProblemTag insert(String name) {
+        ProblemTag tag = ProblemTag.builder().name(name).build();
+        tagMapper.insert(tag);
+        return tag;
     }
 
     /**
      * 根据id删除题目标签
      * @param id
      */
-    public void deletById(Integer id) {
+    public void deletById(Long id) {
        tagMapper.deleteById(id);
     }
 

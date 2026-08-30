@@ -11,10 +11,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static com.oj_system.common.constant.PermissionConstants.PROBLEM_ADD_TEST_CASE;
 
 /**
  * @author zazhi
@@ -47,6 +50,7 @@ public class ProblemController {
 
     @GetMapping("/test-cases")
     @Operation(summary = "获取题目的测试用例")
+    @PreAuthorize("hasAuthority('" + PROBLEM_ADD_TEST_CASE + "')")
     public Result<List<TestCase>> getTestCases(@RequestParam Integer pid){
         log.info("获取题目{}的测试用例", pid);
         return Result.success(problemService.getTestCases(pid));

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="OJ系统接口自动化测试" verbose="1" parallel="classes" thread-count="4">
+
+    <!-- 接入 ExtentReports 报告（Spark HTML 报告） -->
+    <listeners>
+        <listener class-name="com.aventstack.extentreports.testng.listener.ExtentITestListenerAdapter"/>
+    </listeners>
+
+    <!-- ==================== 用户端接口 ==================== -->
+
+    <test name="01-Auth-用户认证" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.oj.AuthTest"/>
+        </classes>
+    </test>
+
+    <test name="02-User-用户信息" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.oj.UserTest"/>
+        </classes>
+    </test>
+
+    <test name="03-Problem-题目浏览" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.oj.ProblemTest"/>
+        </classes>
+    </test>
+
+    <test name="04-Contest-比赛" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.oj.ContestTest"/>
+        </classes>
+    </test>
+
+    <test name="05-Judge-在线判题" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.oj.JudgeTest"/>
+        </classes>
+    </test>
+
+    <!-- ==================== 管理端接口 ==================== -->
+
+    <test name="06-Admin-Auth-权限管理" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.admin.AdminAuthTest"/>
+        </classes>
+    </test>
+
+    <test name="07-Admin-Contest-比赛管理" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.admin.AdminContestTest"/>
+        </classes>
+    </test>
+
+    <test name="08-Admin-Problem-题目管理" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.admin.AdminProblemTest"/>
+        </classes>
+    </test>
+
+    <test name="09-Admin-Tag-标签管理" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.admin.AdminTagTest"/>
+        </classes>
+    </test>
+
+    <test name="10-Admin-TestCase-测试用例管理" preserve-order="true">
+        <classes>
+            <class name="com.oj_system.test.admin.AdminTestCaseTest"/>
+        </classes>
+    </test>
+
+</suite>

@@ -46,7 +46,7 @@ public class ProblemServiceImpl implements ProblemService {
      *
      * @param problem
      */
-    public void addProblem(Problem problem) {
+    public Problem addProblem(Problem problem) {
         // 参数校验
         if (problem.getProblemId() == null || problem.getProblemId().trim().isEmpty()) {
             throw new BizException("题目ID不能为空");
@@ -68,6 +68,7 @@ public class ProblemServiceImpl implements ProblemService {
             log.error("添加题目失败", e);
             throw new BizException("添加题目失败，请检查输入");
         }
+        return problem;
     }
 
     /**
@@ -77,6 +78,20 @@ public class ProblemServiceImpl implements ProblemService {
      * @return
      */
     public PageResult<ProblemVO> page(ProblemQueryDTO problemQueryDTO) {
+        PageHelper.startPage(problemQueryDTO.getCurrentPage(), problemQueryDTO.getLimit());
+        Page<ProblemVO> res = problemMapper.getBypage(problemQueryDTO);
+        return new PageResult<>(res.getTotal(), res.getResult());
+    }
+
+    @Override
+    public PageResult<ProblemVO> pageForAdmin(ProblemQueryDTO problemQueryDTO) {
+        // 管理员可看到全部题目，教师只能看到自己创建的
+        var authorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
+        boolean isAdmin = authorities.stream()
+                .anyMatch(a -> PermissionConstants.PROBLEM_LIST_ALL.equals(a.getAuthority()));
+        if (!isAdmin) {
+            problemQueryDTO.setCreateUser(ThreadLocalUtil.getCurrentId());
+        }
         PageHelper.startPage(problemQueryDTO.getCurrentPage(), problemQueryDTO.getLimit());
         Page<ProblemVO> res = problemMapper.getBypage(problemQueryDTO);
         return new PageResult<>(res.getTotal(), res.getResult());
@@ -106,7 +121,7 @@ public class ProblemServiceImpl implements ProblemService {
      * @param pid 题目id
      */
     @Transactional
-    public void deleteProblemWithTags(Integer pid) {
+    public void deleteProblemWithTags(Long pid) {
         // 验证题目是否存在
         Problem existingProblem = problemMapper.getById(pid);
         if (existingProblem == null) {
@@ -136,7 +151,7 @@ public class ProblemServiceImpl implements ProblemService {
      * @param pid
      * @param tagId
      */
-    public void addTagToProblem(Integer pid, Integer tagId) {
+    public void addTagToProblem(Long pid, Long tagId) {
         // 验证题目和标签是否存在
         Problem problem = problemMapper.getById(pid);
         if (problem == null) {
@@ -159,7 +174,7 @@ public class ProblemServiceImpl implements ProblemService {
      * @param pid
      * @param tagId
      */
-    public void deleteTagFromProblem(Integer pid, Integer tagId) {
+    public void deleteTagFromProblem(Long pid, Long tagId) {
         // 验证题目是否存在
         Problem problem = problemMapper.getById(pid);
         if (problem == null) {
@@ -174,7 +189,7 @@ public class ProblemServiceImpl implements ProblemService {
      * 为题目添加测试用例
      * @param testCase
      */
-    public void addTestCase(TestCase testCase) {
+    public TestCase addTestCase(TestCase testCase) {
         // 参数校验
         if (testCase.getPid() == null) {
             throw new BizException("题目ID不能为空");
@@ -199,13 +214,14 @@ public class ProblemServiceImpl implements ProblemService {
             log.error("添加测试用例失败", e);
             throw new BizException("添加测试用例失败");
         }
+        return testCase;
     }
 
     /**
      * 删除测试用例
      * @param id
      */
-    public void deleteTestCase(Integer id) {
+    public void deleteTestCase(Long id) {
         // 验证测试用例是否存在
         TestCase testCase = problemTagMapper.getTestCaseById(id);
         if (testCase == null) {

@@ -15,7 +15,7 @@ public interface ProblemService {
      *
      * @param problem
      */
-    void addProblem(Problem problem);
+    Problem addProblem(Problem problem);
 
     /**
      * 题目条件分页查询
@@ -24,6 +24,8 @@ public interface ProblemService {
      * @return
      */
     PageResult<ProblemVO> page(ProblemQueryDTO problemQueryDTO);
+
+    PageResult<ProblemVO> pageForAdmin(ProblemQueryDTO problemQueryDTO);
 
     /**
      * 更新题目信息
@@ -37,7 +39,7 @@ public interface ProblemService {
      *
      * @param id
      */
-    void deleteProblemWithTags(Integer id);
+    void deleteProblemWithTags(Long id);
 
     /**
      * 获取单个题目信息
@@ -51,26 +53,26 @@ public interface ProblemService {
      * @param pid
      * @param tagId
      */
-    void addTagToProblem(Integer pid, Integer tagId);
+    void addTagToProblem(Long pid, Long tagId);
 
     /**
      * 删除题目上的标签
      * @param pid
      * @param tagId
      */
-    void deleteTagFromProblem(Integer pid, Integer tagId);
+    void deleteTagFromProblem(Long pid, Long tagId);
 
     /**
      * 为题目添加测试用例
      * @param testCase
      */
-    void addTestCase(TestCase testCase);
+    TestCase addTestCase(TestCase testCase);
 
     /**
      * 删除测试用例
      * @param id
      */
-    void deleteTestCase(Integer id);
+    void deleteTestCase(Long id);
 
     /**
      * 获取题目的测试用例

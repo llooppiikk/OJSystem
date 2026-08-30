@@ -51,6 +51,7 @@ public class JudgeController {
         return Result.success(judgeService.getSubmissionsByPage(submissionQueryDTO));
     }
 
+    @PreAuthorize("hasAuthority('" + SUBMISSION_CREATE + "')")
     @PostMapping("/test-sample")
     @Operation(summary = "测试示例用例", description = "仅使用示例测试用例进行快速验证")
     public Result<TestSampleResultVO> testSample(@RequestBody @Validated TestSampleDTO testSampleDTO) {

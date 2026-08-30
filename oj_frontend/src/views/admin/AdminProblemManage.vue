@@ -70,8 +70,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getProblemList } from '../../api/problem'
-import { deleteProblem } from '../../api/admin'
+import { getAdminProblemList, deleteProblem } from '../../api/admin'
 import { DIFFICULTY_MAP, DIFFICULTY_COLORS } from '../../utils/constants'
 import { ElMessage } from 'element-plus'
 import AppSidebar from '../../components/layout/AppSidebar.vue'
@@ -96,7 +95,7 @@ async function fetchData() {
     if (keyword.value) params.keyword = keyword.value
     if (status.value !== '') params.problemVisible = status.value === '0'
 
-    const res = await getProblemList(params)
+    const res = await getAdminProblemList(params)
     tableData.value = res.data.records || []
     total.value = res.data.total || 0
   } catch {

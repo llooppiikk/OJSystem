@@ -1,6 +1,10 @@
 import request from './request'
 
 // ===== 题目管理 =====
+export function getAdminProblemList(params) {
+  return request.post('/admin/problem/list', params)
+}
+
 export function addProblem(data) {
   return request.post('/admin/problem', data)
 }

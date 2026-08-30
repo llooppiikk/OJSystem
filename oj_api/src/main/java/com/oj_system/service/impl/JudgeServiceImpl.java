@@ -96,6 +96,11 @@ public class JudgeServiceImpl implements JudgeService {
                 throw new BizException("比赛不存在");
             }
             
+            // 检查是否已报名
+            if (!contestMapper.isUserRegistered(judgeDTO.getContestId(), userId)) {
+                throw new BizException("请先报名比赛");
+            }
+
             // 检查比赛是否已开始
             if (contest.getStartTime() != null && contest.getStartTime().isAfter(Instant.now())) {
                 throw new BizException("比赛尚未开始");
@@ -106,7 +111,7 @@ public class JudgeServiceImpl implements JudgeService {
                 throw new BizException("比赛已结束");
             }
 
-            // 首次提交时记录用户开始时间（兼容直接提交不经过题目页的场景）
+            // 首次提交时记录用户开始时间
             contestService.ensureUserStartTime(judgeDTO.getContestId(), userId);
 
             // 检查用户个人比赛时间是否已耗尽

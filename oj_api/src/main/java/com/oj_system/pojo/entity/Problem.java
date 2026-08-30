@@ -14,7 +14,7 @@ import java.sql.Timestamp;
 @AllArgsConstructor
 public class Problem implements Serializable {
 
-    private Integer id; // 主键id
+    private Long id; // 主键id
 
     private String problemId; // 题目展示id
 

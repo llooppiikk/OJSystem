@@ -37,7 +37,7 @@ public interface ProblemTagMapper {
      * @param pid
      */
     @Insert("insert into problem_tag (pid, tid) values (#{pid}, #{tid})")
-    void addTagToProblem( Integer tid, Integer pid);
+    void addTagToProblem( Long tid, Long pid);
 
     /**
      * 删除题目上的标签
@@ -45,13 +45,14 @@ public interface ProblemTagMapper {
      * @param tid
      */
     @Delete("delete from problem_tag where pid = #{pid} and tid = #{tid}")
-    void deleteTagFromProblem(Integer pid, Integer tid);
+    void deleteTagFromProblem(Long pid, Long tid);
 
     /**
      * 为题目添加测试用例
      * @param testCase
      */
     @Insert("insert into test_case (pid, input, output, is_sample) values (#{pid}, #{input}, #{output}, #{isSample})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
     void addTestCase(TestCase testCase);
 
     /**
@@ -59,7 +60,7 @@ public interface ProblemTagMapper {
      * @param id
      */
     @Delete("delete from test_case where id = #{id}")
-    void deleteTestCase(Integer id);
+    void deleteTestCase(Long id);
 
     /**
      * 获取题目的测试用例
@@ -75,7 +76,7 @@ public interface ProblemTagMapper {
      * @return
      */
     @Select("select * from test_case where id = #{id}")
-    TestCase getTestCaseById(Integer id);
+    TestCase getTestCaseById(Long id);
 }
 
 

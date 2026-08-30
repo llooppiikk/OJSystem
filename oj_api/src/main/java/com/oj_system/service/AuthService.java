@@ -16,7 +16,7 @@ public interface AuthService {
     void updatePsw(UpdatePasswordDTO updatePasswordDTO, String token);
 
     /**
-     * 通过邮箱验证码修改密码
+     * 忘记密码：通过邮箱验证码修改密码
      * @param updatePasswordByEmailDTO
      */
     void updatePswByEmail(UpdatePasswordByEmailDTO updatePasswordByEmailDTO);
@@ -46,7 +46,7 @@ public interface AuthService {
      * @param roleName
      * @param description
      */
-    void addRole(String roleName, String description);
+    Role addRole(String roleName, String description);
 
     /**
      * 更新角色信息
@@ -58,7 +58,7 @@ public interface AuthService {
      * 删除角色
      * @param id
      */
-    void deleteRole(Integer id);
+    void deleteRole(Long id);
 
     /**
      * 获取所有角色
@@ -71,24 +71,24 @@ public interface AuthService {
      * @param roleId
      * @param permissionId
      */
-    void addPermissionToRole(Integer roleId, Integer permissionId);
+    void addPermissionToRole(Long roleId, Integer permissionId);
 
     /**
      * 添加角色到用户
      * @param roleId
      * @param userId
      */
-    void addRoleToUser(Integer roleId, Long userId);
+    void addRoleToUser(Long roleId, Long userId);
 
     /**
      * 从用户移除角色
      */
-    void removeRoleFromUser(Integer roleId, Long userId);
+    void removeRoleFromUser(Long roleId, Long userId);
 
     /**
      * 获取角色的已有权限
      */
-    List<Permission> getPermissionsByRoleId(Integer roleId);
+    List<Permission> getPermissionsByRoleId(Long roleId);
 
     /**
      * 获取所有权限

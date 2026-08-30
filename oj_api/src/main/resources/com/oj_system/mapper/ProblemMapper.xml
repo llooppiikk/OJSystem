@@ -5,7 +5,7 @@
 <mapper namespace="com.oj_system.mapper.ProblemMapper">
 
     <!-- 插入题目 -->
-    <insert id="insert" parameterType="com.oj_system.pojo.entity.Problem">
+    <insert id="insert" parameterType="com.oj_system.pojo.entity.Problem" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO `problem` (
             `problem_id`,
             `title`,
@@ -96,6 +96,9 @@
             </if>
             <if test="source != null and source.trim() != ''">
                 AND source = #{source}
+            </if>
+            <if test="createUser != null">
+                AND p.create_user = #{createUser}
             </if>
         </where>
     </select>

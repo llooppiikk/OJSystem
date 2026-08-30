@@ -131,7 +131,7 @@ async function fetchRoles() {
   loading.value = true
   try {
     const res = await getRoleList()
-    roles.value = res.data || []
+    roles.value = (res.data || []).filter(r => r.name !== 'super-admin')
   } catch {
     // handled by interceptor
   } finally {

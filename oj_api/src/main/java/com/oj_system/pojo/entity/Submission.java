@@ -21,7 +21,7 @@ public class Submission {
     private Long id;
     private Timestamp submitTime;// 提交时间
     private Long userId;// 用户id
-    private Integer pid;// 题目主键ID
+    private Long pid;// 题目主键ID
     private Integer contestId;// 比赛id
     private String code; // 代码
     private String language;// 语言

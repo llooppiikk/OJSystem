@@ -17,7 +17,7 @@ public interface ContestService {
      * 添加比赛
      * @param contestDTO 比赛信息
      */
-    void createContest(ContestDTO contestDTO);
+    Contest createContest(ContestDTO contestDTO);
 
 
     /**
@@ -70,7 +70,7 @@ public interface ContestService {
      * @param contestId 比赛id
      * @param pid 题目id
      */
-    void addProblemToContest(Long contestId, Integer pid, String displayId);
+    void addProblemToContest(Long contestId, Long pid, String displayId);
 
     /**
      * 获取比赛题目

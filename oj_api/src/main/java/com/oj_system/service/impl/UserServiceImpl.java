@@ -147,7 +147,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<User> getUsersByRoleId(Integer roleId) {
+    public List<User> getUsersByRoleId(Long roleId) {
         return userMapper.getUsersByRoleId(roleId);
     }
 }

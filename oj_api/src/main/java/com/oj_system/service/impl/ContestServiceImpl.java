@@ -55,7 +55,7 @@ public class ContestServiceImpl implements ContestService {
      * 添加比赛
      * @param contestDTO 比赛信息
      */
-    public void createContest(ContestDTO contestDTO) {
+    public Contest createContest(ContestDTO contestDTO) {
         // 参数校验
         if (contestDTO.getTitle() == null || contestDTO.getTitle().trim().isEmpty()) {
             throw new BizException("比赛标题不能为空");
@@ -67,8 +67,8 @@ public class ContestServiceImpl implements ContestService {
             throw new BizException("比赛时长必须大于0");
         }
         
+        Contest contest = new Contest();
         try {
-            Contest contest = new Contest();
             BeanUtils.copyProperties(contestDTO, contest);
             contest.setStatus(ContestStatus.UPCOMING.getCode()); // 默认未开始
             Long userId = ThreadLocalUtil.getCurrentId();
@@ -79,6 +79,7 @@ public class ContestServiceImpl implements ContestService {
             log.error("创建比赛失败", e);
             throw new BizException("创建比赛失败");
         }
+        return contest;
     }
 
     /**
@@ -214,7 +215,7 @@ public class ContestServiceImpl implements ContestService {
      * @param pid 题目id
      * @param displayId
      */
-    public void addProblemToContest(Long contestId, Integer pid, String displayId) {
+    public void addProblemToContest(Long contestId, Long pid, String displayId) {
         Contest contest = contestMapper.getContestById(contestId);
         if(contest == null){
             throw new BizException("比赛不存在");
@@ -332,8 +333,12 @@ public class ContestServiceImpl implements ContestService {
      */
     @Override
     public PageResult<ContestPageVO> pageMyContests(Integer pageNum, Integer pageSize, Long userId, String keyword) {
+        // 管理员可看到全部比赛，教师只能看到自己创建的
+        var authorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
+        boolean isAdmin = authorities.stream()
+                .anyMatch(a -> PermissionConstants.PROBLEM_LIST_ALL.equals(a.getAuthority()));
         PageHelper.startPage(pageNum, pageSize);
-        Page<ContestPageVO> res = contestMapper.pageMyContests(userId, keyword);
+        Page<ContestPageVO> res = contestMapper.pageMyContests(isAdmin ? null : userId, keyword);
         return new PageResult<>(res.getTotal(), res.getResult());
     }
 

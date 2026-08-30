@@ -70,22 +70,22 @@
             v-model:language="language"
           />
           <div class="submit-actions">
-            <el-button
-              type="success"
-              :loading="sampleLoading"
-              :disabled="!authStore.isLoggedIn"
-              @click="handleTestSample"
-            >
-              测试样例
-            </el-button>
-            <el-button
-              type="primary"
-              :loading="submitLoading"
-              :disabled="!authStore.isLoggedIn"
-              @click="handleSubmit"
-            >
-              提交
-            </el-button>
+            <template v-if="authStore.hasPermission('problem:submit')">
+              <el-button
+                type="success"
+                :loading="sampleLoading"
+                @click="handleTestSample"
+              >
+                测试样例
+              </el-button>
+              <el-button
+                type="primary"
+                :loading="submitLoading"
+                @click="handleSubmit"
+              >
+                提交
+              </el-button>
+            </template>
             <el-tooltip v-if="!authStore.isLoggedIn" content="请先登录后提交" placement="top">
               <router-link to="/login">
                 <el-button type="primary" plain>登录后提交</el-button>

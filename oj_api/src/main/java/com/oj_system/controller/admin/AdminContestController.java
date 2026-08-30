@@ -2,6 +2,7 @@ package com.oj_system.controller.admin;
 
 import com.oj_system.common.Util.ThreadLocalUtil;
 import com.oj_system.pojo.dto.ContestDTO;
+import com.oj_system.pojo.entity.Contest;
 import com.oj_system.pojo.result.PageResult;
 import com.oj_system.pojo.result.Result;
 import com.oj_system.pojo.vo.ContestPageVO;
@@ -32,10 +33,9 @@ public class AdminContestController {
     @PostMapping()
     @Operation(summary = "添加比赛")
     @PreAuthorize("hasAuthority('" + CONTEST_CREATE + "')")
-    public Result createContest(@RequestBody ContestDTO contestDTO) {
+    public Result<Contest> createContest(@RequestBody ContestDTO contestDTO) {
         log.info("添加比赛：{}", contestDTO);
-        contestService.createContest(contestDTO);
-        return Result.success();
+        return Result.success(contestService.createContest(contestDTO));
     }
 
     @GetMapping("/list")
@@ -73,7 +73,7 @@ public class AdminContestController {
     @PostMapping("/add-problem-to-contest")
     @Operation(summary = "添加题目到比赛")
     @PreAuthorize("hasAuthority('" + CONTEST_ADD_PROBLEM_TO_CONTEST + "')")
-    public Result addProblemToContest(@RequestParam Long contestId, @RequestParam Integer pid, @RequestParam String displayId) {
+    public Result addProblemToContest(@RequestParam Long contestId, @RequestParam Long pid, @RequestParam String displayId) {
         log.info("添加题目到比赛：{}", contestId);
 
         contestService.addProblemToContest(contestId, pid, displayId);

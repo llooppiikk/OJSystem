@@ -9,6 +9,10 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true
+      },
+      '/docker': {
+        target: 'http://localhost:8081',
+        changeOrigin: true
       }
     }
   }

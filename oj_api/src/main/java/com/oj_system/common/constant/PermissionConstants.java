@@ -25,8 +25,9 @@ public class PermissionConstants {
     public static final String PROBLEM_TAG_ADD = "problem-tag:add";
 
     // 提交权限
-    public static final String SUBMISSION_CREATE = "submission:create";
+    public static final String SUBMISSION_CREATE = "problem:submit";
     public static final String SUBMISSION_LIST_ALL = "submission:list-all";
+    public static final String PROBLEM_LIST_ALL = "problem:list-all";
 
     // 比赛权限
     public static final String CONTEST_CREATE = "contest:create";
@@ -34,5 +35,7 @@ public class PermissionConstants {
     public static final String CONTEST_UPDATE = "contest:update";
     public static final String CONTEST_DELETE = "contest:delete";
     public static final String CONTEST_ADD_PROBLEM_TO_CONTEST = "contest:add-problem-to-contest";
+    public static final String CONTEST_JOIN = "contest:join";
+    public static final String CONTEST_SUBMIT = "contest:submit";
 
 }

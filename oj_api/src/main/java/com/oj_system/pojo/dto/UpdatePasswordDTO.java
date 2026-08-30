@@ -2,9 +2,11 @@ package com.oj_system.pojo.dto;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+import lombok.Builder;
 import lombok.Data;
 
 @Data
+@Builder
 public class UpdatePasswordDTO {
 
     @NotEmpty(message = "旧密码不能为空")

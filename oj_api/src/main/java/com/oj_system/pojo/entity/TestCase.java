@@ -12,8 +12,8 @@ import java.sql.Timestamp;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TestCase {
-    private String id;
-    private Integer pid;  // 所属题目的主键ID
+    private Integer id;
+    private Long pid;  // 所属题目的主键ID
     private String input;
     private String output;
     private Integer isSample;

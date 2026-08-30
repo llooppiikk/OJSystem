@@ -32,10 +32,20 @@ request.interceptors.response.use(
   error => {
     if (error.response) {
       const status = error.response.status
-      if (status === 401 || status === 403) {
-        const authStore = useAuthStore()
-        authStore.logout()
-        ElMessage.error('登录已过期，请重新登录')
+      if (status === 401) {
+        const res = error.response.data
+        const isAuthRequest = error.config.url.includes('/login') ||
+                              error.config.url.includes('/register')
+        if (isAuthRequest) {
+          ElMessage.error(res?.msg || '认证失败')
+        } else {
+          const authStore = useAuthStore()
+          authStore.logout()
+          ElMessage.error(res?.msg || '登录已过期，请重新登录')
+        }
+      } else if (status === 403) {
+        const res = error.response.data
+        ElMessage.error(res?.msg || '无权访问')
       } else if (status === 500) {
         ElMessage.error('服务器内部错误')
       } else {

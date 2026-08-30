@@ -4,9 +4,6 @@
       <el-table-column type="index" label="排名" width="60" align="center" />
       <el-table-column prop="username" label="用户" width="140" />
       <el-table-column prop="solvedCount" label="解题数" width="80" align="center" />
-      <el-table-column label="用时" width="120" align="center">
-        <template #default="{ row }">{{ formatSeconds(row.totalTimeSeconds) }}</template>
-      </el-table-column>
       <el-table-column
         v-for="pd in problemDisplayIds"
         :key="pd"

@@ -20,4 +20,5 @@ public class ProblemQueryDTO implements Serializable {
     private Integer difficulty; // 题目难度
     private String source; // 题目来源
     private Boolean problemVisible; // 题目是否可见
+    private Long createUser; // 创建者ID，用于教师只看自己的题目
 }

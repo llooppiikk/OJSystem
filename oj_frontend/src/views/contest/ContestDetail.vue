@@ -95,6 +95,34 @@
           <div class="answer-editor">
             <CodeEditor v-model="code" v-model:language="language" />
           </div>
+
+          <!-- 提交结果 -->
+          <div v-if="submitId" class="submit-result">
+            <div v-if="isPolling" class="judging-state">
+              <div class="judging-header">
+                <el-icon class="is-loading" :size="20"><Loading /></el-icon>
+                <span class="judging-text">判题中...</span>
+              </div>
+              <p class="judging-hint">提交 #{{ submitId }} 正在评测中，请稍候</p>
+            </div>
+            <div v-else class="judge-complete" :style="{ background: getJudgeBg(submitResult.status), borderRadius: '6px', borderLeft: '4px solid ' + getJudgeColor(submitResult.status), padding: '16px' }">
+              <div class="complete-header">
+                <span :style="{ display:'inline-block', padding:'4px 14px', borderRadius:'4px', fontSize:'16px', fontWeight:'bold', color:'#fff', backgroundColor: getJudgeColor(submitResult.status) }">
+                  {{ getJudgeLabel(submitResult.status) }}
+                </span>
+                <span class="complete-id">提交 #{{ submitId }}</span>
+              </div>
+              <div v-if="submitResult.timeUsed != null" class="complete-stats">
+                耗时: {{ formatTimeUsed(submitResult.timeUsed) }} | 内存: {{ formatMemory(submitResult.memoryUsed) }}
+              </div>
+              <p v-if="submitResult.errorMessage" class="error-msg">{{ submitResult.errorMessage }}</p>
+              <div class="complete-action">
+                <el-button type="primary" size="small" @click="$router.push(`/submission/${submitId}`)">
+                  查看提交详情
+                </el-button>
+              </div>
+            </div>
+          </div>
         </div>
         <template #footer>
           <el-button @click="answerVisible = false">取消</el-button>
@@ -116,8 +144,9 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import { getContestDetail, getContestProblems, registerContest, submitContestCode } from '../../api/contest'
 import { getProblemDetail } from '../../api/problem'
-import { CONTEST_STATUS_MAP, CONTEST_TYPE_MAP } from '../../utils/constants'
-import { formatTime, formatDuration } from '../../utils/format'
+import { getSubmissionDetail } from '../../api/judge'
+import { CONTEST_STATUS_MAP, CONTEST_TYPE_MAP, getJudgeLabel, getJudgeColor, getJudgeBg } from '../../utils/constants'
+import { formatTime, formatDuration, formatTimeUsed, formatMemory } from '../../utils/format'
 import { ElMessage } from 'element-plus'
 import MarkdownViewer from '../../components/common/MarkdownViewer.vue'
 import CodeEditor from '../../components/common/CodeEditor.vue'
@@ -143,6 +172,10 @@ const code = ref('')
 const language = ref('Java')
 const submitting = ref(false)
 const showRanking = ref(false)
+const submitId = ref(null)
+const submitResult = ref({})
+const isPolling = ref(false)
+let pollingTimer = null
 
 async function fetchContest() {
   const id = route.params.id
@@ -204,11 +237,45 @@ async function handleRegister() {
   }
 }
 
+function stopPolling() {
+  if (pollingTimer) {
+    clearInterval(pollingTimer)
+    pollingTimer = null
+  }
+  isPolling.value = false
+}
+
+async function pollSubmission() {
+  if (!submitId.value) return
+  try {
+    const res = await getSubmissionDetail(submitId.value)
+    const data = res.data
+    submitResult.value = data
+    const s = data.status
+    if (s && s !== 'PENDING' && s !== 'JUDGING' && s !== 'Pending' && s !== 'Judging') {
+      stopPolling()
+    }
+  } catch {
+    stopPolling()
+  }
+}
+
+function startPolling() {
+  stopPolling()
+  isPolling.value = true
+  submitResult.value = {}
+  pollSubmission()
+  pollingTimer = setInterval(pollSubmission, 2000)
+}
+
 async function openAnswer(problem) {
+  stopPolling()
   currentProblem.value = problem
   problemDetail.value = null
   code.value = ''
   language.value = 'Java'
+  submitId.value = null
+  submitResult.value = {}
   answerVisible.value = true
   loadingProblem.value = true
   try {
@@ -227,14 +294,17 @@ async function handleContestSubmit() {
     return
   }
   submitting.value = true
+  submitId.value = null
+  submitResult.value = {}
   try {
-    await submitContestCode(contest.value.id, {
+    const res = await submitContestCode(contest.value.id, {
       pid: currentProblem.value.pid,
       code: code.value,
       language: language.value
     })
+    submitId.value = res.data
     ElMessage.success('提交成功')
-    answerVisible.value = false
+    startPolling()
   } catch {
     // handled by interceptor
   } finally {
@@ -246,6 +316,7 @@ onMounted(fetchContest)
 
 onUnmounted(() => {
   clearInterval(countdownTimer)
+  stopPolling()
 })
 </script>
 
@@ -332,5 +403,63 @@ onUnmounted(() => {
   margin-top: 16px;
   border-top: 1px solid #ebeef5;
   padding-top: 16px;
+}
+
+.submit-result {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e4e7ed;
+}
+
+.judging-state {
+  background: #fdf6ec;
+  padding: 16px;
+  border-radius: 6px;
+  border-left: 4px solid #e6a23c;
+}
+
+.judging-header {
+  display: flex;
+  align-items: center;
+}
+
+.judging-text {
+  margin-left: 8px;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.judging-hint {
+  margin-top: 8px;
+  color: #909399;
+  font-size: 13px;
+}
+
+.complete-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.complete-id {
+  margin-left: 12px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.complete-stats {
+  font-size: 14px;
+  color: #303133;
+  margin-top: 8px;
+}
+
+.complete-action {
+  margin-top: 12px;
+}
+
+.error-msg {
+  color: #f56c6c;
+  font-size: 13px;
+  margin-top: 4px;
 }
 </style>

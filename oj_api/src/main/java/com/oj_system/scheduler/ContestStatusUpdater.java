@@ -19,6 +19,9 @@ public class ContestStatusUpdater {
     @Autowired
     private ContestService contestService;
 
+    /**
+     * 每分钟检查一次比赛状态
+     */
     @Scheduled(cron = "0 * * * * ?")
     public void updateContestStatus() {
         Instant now = Instant.now();

@@ -69,7 +69,7 @@ public class AuthController {
     }
 
     @PostMapping("/update-password-by-email")
-    @Operation(summary = "通过邮箱验证码更改密码")
+    @Operation(summary = "忘记密码：通过邮箱验证码修改密码")
     public Result updatePswByEmail(@Validated @RequestBody UpdatePasswordByEmailDTO updatePasswordByEmailDTO){
         log.info("通过邮箱更新密码：{}", updatePasswordByEmailDTO.getEmail());
 

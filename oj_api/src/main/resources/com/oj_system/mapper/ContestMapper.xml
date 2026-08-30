@@ -84,10 +84,14 @@
         (SELECT COUNT(*) FROM contest_user cu WHERE cu.contest_id = c.id) AS registerCount
         FROM contest c
         LEFT JOIN user u on c.create_user = u.id
-        WHERE c.create_user = #{userId}
-        <if test="keyword != null and keyword != ''">
-            AND c.title like concat('%', #{keyword}, '%')
-        </if>
+        <where>
+            <if test="userId != null">
+                c.create_user = #{userId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND c.title like concat('%', #{keyword}, '%')
+            </if>
+        </where>
         ORDER BY c.start_time DESC
     </select>
 
@@ -104,9 +108,9 @@
                 END
             ), 0) AS totalTimeSeconds
         FROM contest_submission cs
-        LEFT JOIN user u ON cs.user_id = u.id
-        LEFT JOIN contest_user cu ON cs.contest_id = cu.contest_id AND cs.user_id = cu.user_id
-        LEFT JOIN contest c ON cs.contest_id = c.id
+        INNER JOIN user u ON cs.user_id = u.id
+        INNER JOIN contest_user cu ON cs.contest_id = cu.contest_id AND cs.user_id = cu.user_id
+        INNER JOIN contest c ON cs.contest_id = c.id
         WHERE cs.contest_id = #{contestId}
         GROUP BY cs.user_id, u.username
         ORDER BY solvedCount DESC, totalTimeSeconds ASC

@@ -28,6 +28,7 @@ public interface ContestMapper {
      */
     @Insert("insert into contest(title, description, start_time, end_time, duration, status, visible, type, password, create_user) " +
             "values(#{title}, #{description}, #{startTime}, #{endTime}, #{duration}, #{status}, #{visible}, #{type}, #{password}, #{createUser})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
     void insert(Contest contest);
 
     /**
@@ -100,7 +101,7 @@ public interface ContestMapper {
      * @param displayId 题目显示id
      */
     @Insert("insert into contest_problem(contest_id, pid, display_id) values(#{contestId}, #{pid}, #{displayId})")
-    void addProblemToContest(Long contestId, Integer pid, String displayId);
+    void addProblemToContest(Long contestId, Long pid, String displayId);
 
     /**
      * 获取比赛中的题目
@@ -136,7 +137,7 @@ public interface ContestMapper {
      * 获取题目在比赛中的显示ID
      */
     @Select("SELECT display_id FROM contest_problem WHERE contest_id = #{contestId} AND pid = #{pid}")
-    String getDisplayId(@Param("contestId") Long contestId, @Param("pid") Integer pid);
+    String getDisplayId(@Param("contestId") Long contestId, @Param("pid") Long pid);
 
     /**
      * 获取比赛排行榜数据

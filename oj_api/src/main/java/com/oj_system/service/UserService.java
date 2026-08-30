@@ -63,6 +63,6 @@ public interface UserService {
     /**
      * 获取拥有指定角色的用户列表
      */
-    List<User> getUsersByRoleId(Integer roleId);
+    List<User> getUsersByRoleId(Long roleId);
 
 }

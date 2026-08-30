@@ -17,7 +17,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class TestSampleDTO implements Serializable {
     @NotNull(message = "题目ID不能为空")
-    private Integer pid;  // 题目主键ID
+    private Long pid;  // 题目主键ID
     
     @NotBlank(message = "代码不能为空")
     private String code;

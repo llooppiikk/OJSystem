@@ -20,6 +20,9 @@ public class SubmissionTimeoutChecker {
     @Value("${judge.submission.timeout-minutes:30}")
     private int timeoutMinutes;
 
+    /**
+     * 每分钟检查一次
+     */
     @Scheduled(fixedRate = 60000)
     public void cleanStuckSubmissions() {
         List<Long> stuckIds = judgeMapper.findStuckPendingSubmissions(timeoutMinutes);

@@ -13,7 +13,7 @@
       <el-icon><Trophy /></el-icon>
       <span>比赛管理</span>
     </el-menu-item>
-    <el-menu-item index="/admin/auth/roles">
+    <el-menu-item v-if="authStore.roles.includes('super-admin')" index="/admin/auth/roles">
       <el-icon><Key /></el-icon>
       <span>角色管理</span>
     </el-menu-item>
@@ -23,8 +23,10 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '../../stores/auth'
 
 const route = useRoute()
+const authStore = useAuthStore()
 const activeMenu = computed(() => {
   const path = route.path
   if (path.startsWith('/admin/problem')) return '/admin/problem/manage'

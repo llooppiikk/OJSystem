@@ -47,7 +47,7 @@ public interface ProblemMapper{
      * @param id
      */
     @Update("update problem set status = '2' where id = #{id}")
-    void deleteProblemById(Integer id);
+    void deleteProblemById(Long id);
 
 
     /**
@@ -57,7 +57,7 @@ public interface ProblemMapper{
      * @return
      */
     @Select("select * from problem where id = #{id}")
-    Problem getById(Integer id);
+    Problem getById(Long id);
 
     /**
      * 获取题目信息
@@ -74,7 +74,7 @@ public interface ProblemMapper{
      * @return
      */
     @Select("select * from test_case where pid = #{pid}")
-    List<TestCase> getTestCases(Integer pid);
+    List<TestCase> getTestCases(Long pid);
 
     /**
      * 获取题目的示例测试用例
@@ -82,7 +82,7 @@ public interface ProblemMapper{
      * @return 示例测试用例列表(is_sample=1)
      */
     @Select("SELECT * FROM test_case WHERE pid = #{pid} AND is_sample = 1")
-    List<TestCase> getSampleTestCases(Integer pid);
+    List<TestCase> getSampleTestCases(Long pid);
 
 }
 
